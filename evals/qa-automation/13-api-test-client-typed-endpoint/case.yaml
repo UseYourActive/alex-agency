@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 13-api-test-client-typed-endpoint
+description: >
+  Protects endpoint-object-pattern: API test clients must be typed Endpoint
+  classes with a sealed result, no raw RestAssured in test code, and contract
+  discovery via the machine-readable spec before locking down paths.
+context:
+  scaffold_script: scaffold.sh
