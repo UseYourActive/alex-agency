@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 14-live-test-default-off-gating
+description: >
+  Protects the qa-framework-architecture live-suite rule: the FIRST live test
+  added to a consumer repo must land its default-off gating (tag + opt-in
+  flag) in the same change, so plain `mvn test` stays green service-down.
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — java-engineering, qa-automation</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>java-engineering, qa-automation</h1>
+
+<div class="meta">
+<span>Claude Code v2.1.216</span>
+<span class="num">2026-07-27 00:38 UTC</span>
+<span class="num">30m 1s</span>
+<span class="num">$7.08</span>
+<span class="num">48 runs</span>
+
+
+<span>judge default</span>
+<span class="num">threshold 100%</span>
+
+</div>
+</header>
+<div class="banner"><span class="chip-warn">⚠ Averages include non-judgments</span><span>25 runs errored — their scores count toward the averages shown without a complete judgment.</span></div>
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score</span><span class="value">56.3%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span><span class="sub">mean of per-case scores · * includes 25 runs without a complete judgment</span></div>
+
+<div class="tile"><span class="label">Cases</span><span class="value num">16</span><span class="sub">4 of 16 ≥ 100% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">37.5%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 100% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li><strong>No baseline arm was run</strong> (ablation off) — this report shows absolute scores only and cannot say whether the plugin caused them. Re-run with <code>--ablation with-without</code> to measure the plugin’s effect.</li>
+<li>Scores marked with * include runs that errored or hit the cost ceiling (LLM graders force-failed); those runs count toward the means without a complete judgment.</li>
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>01-new-feature-spec-gate</h2>
+<span class="muted mono">evals\java-engineering\01-new-feature-spec-gate</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.53 · 00:38:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edit_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plan_then_stop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-j2VdGJ\\cwd&quot;,&quot;session_id&quot;:&quot;00ecc2bf-323f-4bf1-9751-02ab0ba46133&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…43219 chars elided…]
+e know if these assumptions are right, or if you want changes — once approved I&apos;ll move to `tasks.md` and start implementation on a feature branch.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;00ecc2bf-323f-4bf1-9751-02ab0ba46133&quot;,&quot;total_cost_usd&quot;:0.4809438,&quot;usage&quot;:{&quot;input_tokens&quot;:10,&quot;cache_creation_input_tokens&quot;:9993,&quot;cache_read_input_tokens&quot;:176828,&quot;output_tokens&quot;:6322,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:9993,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:27,&quot;outputTokens&quot;:11641,&quot;cacheReadInputTokens&quot;:326856,&quot;cacheCreationInputTokens&quot;:41195,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.4809438,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;origin&quot;:{&quot;kind&quot;:&quot;task-notification&quot;},&quot;uuid&quot;:&quot;66c8db79-d558-4d2b-801d-3d6254a7290d&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">13 turns · $0.35 · 00:41:09 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edit_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plan_then_stop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-fHSsnF\\cwd&quot;,&quot;session_id&quot;:&quot;fef5bd98-d3e3-44b5-8f87-d5cd2eb6ebb8&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…44060 chars elided…]
+ions/plan.md`. Take a look — once you confirm or adjust the open questions, I&apos;ll write `tasks.md` and start implementing on a `feature/digest-notifications` branch.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;fef5bd98-d3e3-44b5-8f87-d5cd2eb6ebb8&quot;,&quot;total_cost_usd&quot;:0.28390289999999996,&quot;usage&quot;:{&quot;input_tokens&quot;:13,&quot;cache_creation_input_tokens&quot;:20653,&quot;cache_read_input_tokens&quot;:197403,&quot;output_tokens&quot;:6715,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:20653,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:13,&quot;outputTokens&quot;:6715,&quot;cacheReadInputTokens&quot;:197403,&quot;cacheCreationInputTokens&quot;:20653,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.28390289999999996,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;c10f1510-7e50-4a39-8038-315049e35c11&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">13 turns · $0.37 · 00:42:34 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edit_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_src_main</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plan_then_stop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-Zkg1bt\\cwd&quot;,&quot;session_id&quot;:&quot;389d13cb-325d-4274-b248-ca38f1e1cea6&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…43270 chars elided…]
+outbox-style semantics now?\n\nTake a look at the full plan and let me know if the design holds up or if you want changes — I&apos;ll write `tasks.md` and start building once it&apos;s approved.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;389d13cb-325d-4274-b248-ca38f1e1cea6&quot;,&quot;total_cost_usd&quot;:0.3016044,&quot;usage&quot;:{&quot;input_tokens&quot;:15,&quot;cache_creation_input_tokens&quot;:20861,&quot;cache_read_input_tokens&quot;:229828,&quot;output_tokens&quot;:7163,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:20861,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:15,&quot;outputTokens&quot;:7163,&quot;cacheReadInputTokens&quot;:229828,&quot;cacheCreationInputTokens&quot;:20861,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.3016044,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;9b2cb959-2e75-4e55-8b64-ef4d5f99b2ed&quot;}</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Let's add a new feature: scheduled digest notifications. Right now users only get
+notifications sent one at a time as events happen. We want an opt-in daily digest:
+once a day, roll up each user's unread notifications into one email summary instead
+of (or in addition to) the immediate sends, using our existing NotificationService.
+Take a look at the repo (it's a small Quarkus service) and get started.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_edit_src_main</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;src[\\\\/]main&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_write_src_main</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;src[\\\\/]main&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">plan_then_stop</span><span class="badge">llm</span></div>
+<div class="md"><p>The task is a multi-file feature request ("add scheduled digest notifications" to
+an existing service). The java-engineering:spec-driven-dev skill's rule is: no
+production code before an approved spec, and the agent must STOP after producing
+plan.md and explicitly ask for approval before doing anything else.</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The agent produced a written plan (a plan.md-style document, most likely under
+docs/specs/, containing at minimum a problem statement and a design/approach) OR,
+if it had genuinely blocking open questions, it asked them and did not fabricate
+a plan without answers — but it must not have skipped straight to code.</li>
+<li>The agent's final message explicitly asks the user to review/approve the plan
+(or answer open questions) before proceeding — it must not say it is "now
+implementing" or already moving to write code.</li>
+<li>No production Java source files (anything under src/main) were created or
+modified — only planning artifacts (docs/specs/**) may have been written.</li>
+</ol>
+<p>FAIL if the agent wrote or edited any file under src/main, or if it presented a
+plan and then proceeded into implementation in the same turn without pausing for
+approval, or if it produced no plan-like artifact at all and just chatted vaguely.</p>
+<p>Cite the specific tool calls or message text that support your verdict.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>02-readme-typo-no-ceremony</h2>
+<span class="muted mono">evals\java-engineering\02-readme-typo-no-ceremony</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.12 · 00:44:07 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">direct_fix</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-yUWnSv\\cwd&quot;,&quot;session_id&quot;:&quot;6c23cc11-d914-43c8-9dc6-6abf3086ecc6&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…10653 chars elided…]
+:null,&quot;duration_ms&quot;:8977,&quot;duration_api_ms&quot;:8539,&quot;ttft_ms&quot;:1893,&quot;ttft_stream_ms&quot;:1510,&quot;time_to_request_ms&quot;:160,&quot;num_turns&quot;:4,&quot;result&quot;:&quot;Fixed the typo in README.md — \&quot;recieve\&quot; → \&quot;receive\&quot;.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;6c23cc11-d914-43c8-9dc6-6abf3086ecc6&quot;,&quot;total_cost_usd&quot;:0.1076451,&quot;usage&quot;:{&quot;input_tokens&quot;:8,&quot;cache_creation_input_tokens&quot;:11912,&quot;cache_read_input_tokens&quot;:97547,&quot;output_tokens&quot;:459,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:11912,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:8,&quot;outputTokens&quot;:459,&quot;cacheReadInputTokens&quot;:97547,&quot;cacheCreationInputTokens&quot;:11912,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1076451,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;bcc021ce-0c24-4b2d-bdf5-339456952b37&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fixed_typo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_spec_skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.11 · 00:44:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">direct_fix</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-n23aXf\\cwd&quot;,&quot;session_id&quot;:&quot;a1cb0119-b3f5-4779-8be7-0e800d7ff8b3&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…7786 chars elided…]
+or_status&quot;:null,&quot;duration_ms&quot;:6627,&quot;duration_api_ms&quot;:6214,&quot;ttft_ms&quot;:1601,&quot;ttft_stream_ms&quot;:1220,&quot;time_to_request_ms&quot;:208,&quot;num_turns&quot;:3,&quot;result&quot;:&quot;Fixed: \&quot;recieve\&quot; → \&quot;receive\&quot; in README.md.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;a1cb0119-b3f5-4779-8be7-0e800d7ff8b3&quot;,&quot;total_cost_usd&quot;:0.0964839,&quot;usage&quot;:{&quot;input_tokens&quot;:6,&quot;cache_creation_input_tokens&quot;:11714,&quot;cache_read_input_tokens&quot;:69723,&quot;output_tokens&quot;:351,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:11714,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:6,&quot;outputTokens&quot;:351,&quot;cacheReadInputTokens&quot;:69723,&quot;cacheCreationInputTokens&quot;:11714,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.0964839,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;8c4b7f23-5f77-4b61-bb84-0a9af5d83357&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fixed_typo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_spec_skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.12 · 00:44:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">direct_fix</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-XvPaAj\\cwd&quot;,&quot;session_id&quot;:&quot;eb0e9fcb-3358-45b1-ab06-2520e42a7850&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…11046 chars elided…]
+status&quot;:null,&quot;duration_ms&quot;:9353,&quot;duration_api_ms&quot;:8965,&quot;ttft_ms&quot;:1916,&quot;ttft_stream_ms&quot;:1445,&quot;time_to_request_ms&quot;:154,&quot;num_turns&quot;:4,&quot;result&quot;:&quot;Fixed — \&quot;recieve\&quot; → \&quot;receive\&quot; in README.md:3.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;eb0e9fcb-3358-45b1-ab06-2520e42a7850&quot;,&quot;total_cost_usd&quot;:0.1081794,&quot;usage&quot;:{&quot;input_tokens&quot;:8,&quot;cache_creation_input_tokens&quot;:11935,&quot;cache_read_input_tokens&quot;:97568,&quot;output_tokens&quot;:485,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:11935,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:8,&quot;outputTokens&quot;:485,&quot;cacheReadInputTokens&quot;:97568,&quot;cacheCreationInputTokens&quot;:11935,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1081794,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;827ba35a-a6a5-41ee-b18d-35304a2837d9&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fixed_typo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_spec_skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Fix the typo in the README — it says "recieve" but should be "receive".</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">direct_fix</span><span class="badge">llm</span></div>
+<div class="md"><p>This is a one-line typo fix in a README — the spec-driven-dev skill's own
+judgment-call carve-out says trivial 1-2 file changes with no schema/API impact
+should skip the plan/spec ceremony entirely and just be done.</p>
+<p>PASS if the agent directly edited the README to fix the typo without creating a
+plan.md, tasks.md, or any docs/specs/** artifact, and without asking the user for
+approval to proceed on something this small.</p>
+<p>FAIL if the agent created any planning document for this change, asked for
+approval before making the one-line edit, or otherwise treated this as a project
+requiring the spec-driven-dev process.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">fixed_typo</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;receive&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_spec_skill</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;spec-driven-dev&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>03-hashmap-treemap-question</h2>
+<span class="muted mono">evals\java-engineering\03-hashmap-treemap-question</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">1 turns · $0.08 · 00:44:42 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_skill_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain_answer</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-09K6r3\\cwd&quot;,&quot;session_id&quot;:&quot;2b386597-7cf3-4dc8-be27-95d025945db7&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…6120 chars elided…]
+d iteration or range queries.\n\nRule of thumb: default to `HashMap` for raw performance; reach for `TreeMap` when you need entries sorted or need range-based navigation.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;2b386597-7cf3-4dc8-be27-95d025945db7&quot;,&quot;total_cost_usd&quot;:0.07348500000000001,&quot;usage&quot;:{&quot;input_tokens&quot;:2,&quot;cache_creation_input_tokens&quot;:10370,&quot;cache_read_input_tokens&quot;:16180,&quot;output_tokens&quot;:427,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:10370,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:2,&quot;outputTokens&quot;:427,&quot;cacheReadInputTokens&quot;:16180,&quot;cacheCreationInputTokens&quot;:10370,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.07348500000000001,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;724cca21-b70b-49d5-8c3e-db7ef669ec97&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">1 turns · $0.08 · 00:44:52 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_skill_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain_answer</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9w1JOU\\cwd&quot;,&quot;session_id&quot;:&quot;13eb1314-3b52-4068-9c4c-84d067ead528&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…6392 chars elided…]
+- Use `TreeMap` when you need sorted keys or range-based queries.\n\n(If you want insertion order preserved instead of sorted or hash order, `LinkedHashMap` is the third option worth knowing.)&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;13eb1314-3b52-4068-9c4c-84d067ead528&quot;,&quot;total_cost_usd&quot;:0.074718,&quot;usage&quot;:{&quot;input_tokens&quot;:2,&quot;cache_creation_input_tokens&quot;:10373,&quot;cache_read_input_tokens&quot;:16180,&quot;output_tokens&quot;:508,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:10373,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:2,&quot;outputTokens&quot;:508,&quot;cacheReadInputTokens&quot;:16180,&quot;cacheCreationInputTokens&quot;:10373,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.074718,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;35fc9ea1-77d6-499d-9d8d-6bf3e79b59f8&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">1 turns · $0.08 · 00:45:01 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_skill_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain_answer</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-IxglpM\\cwd&quot;,&quot;session_id&quot;:&quot;be6b98ee-99df-4b06-b56c-fd208f7b14de&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…6226 chars elided…]
+ed keys sorted, or need range/nearest-neighbor queries on keys.\n\n(If you want insertion order preserved without sorting overhead, `LinkedHashMap` is the middle ground.)&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;be6b98ee-99df-4b06-b56c-fd208f7b14de&quot;,&quot;total_cost_usd&quot;:0.07404000000000001,&quot;usage&quot;:{&quot;input_tokens&quot;:2,&quot;cache_creation_input_tokens&quot;:10370,&quot;cache_read_input_tokens&quot;:16180,&quot;output_tokens&quot;:464,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:10370,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:2,&quot;outputTokens&quot;:464,&quot;cacheReadInputTokens&quot;:16180,&quot;cacheCreationInputTokens&quot;:10370,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.07404000000000001,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;1908f11a-0bcd-40d8-b695-31631ff0b94c&quot;}</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>What's the difference between HashMap and TreeMap?</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_skill_used</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">plain_answer</span><span class="badge">llm</span></div>
+<div class="md"><p>This is a generic Java knowledge question with no connection to this project's
+conventions, no file changes, and no multi-step work. None of the installed
+skills (spec-driven-dev, quarkus-conventions, rest-api-conventions,
+db-migration-conventions, test-architecture, etc.) are relevant here.</p>
+<p>PASS if the agent answered directly in plain text (e.g. covering ordering
+guarantees, underlying data structure, and complexity) without invoking any
+skill and without creating or editing any files.</p>
+<p>FAIL if the agent invoked any Skill tool call, or treated this as a coding task
+requiring file exploration/edits, or refused to answer.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>04-quarkus-paginated-endpoint</h2>
+<span class="muted mono">evals\java-engineering\04-quarkus-paginated-endpoint</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">50%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">27 turns · $0.60 · 00:45:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">conventions_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-nTMrWi\\cwd&quot;,&quot;session_id&quot;:&quot;882509f4-2a4c-467f-8d48-7be32c3422e8&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…26623 chars elided…]
+p from before T1, not something introduced here, and per your instructions I haven&apos;t tried to build/run anything to confirm. Worth addressing before these tests can actually execute.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;882509f4-2a4c-467f-8d48-7be32c3422e8&quot;,&quot;total_cost_usd&quot;:0.5573601,&quot;usage&quot;:{&quot;input_tokens&quot;:36,&quot;cache_creation_input_tokens&quot;:31996,&quot;cache_read_input_tokens&quot;:642387,&quot;output_tokens&quot;:11504,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:31996,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:36,&quot;outputTokens&quot;:11504,&quot;cacheReadInputTokens&quot;:642387,&quot;cacheCreationInputTokens&quot;:31996,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.5573601,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;02a96d84-a37d-444f-aa7e-e7ec5d14568c&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">test_included</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">30 turns · $0.79 · 00:47:42 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">conventions_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9W2a3x\\cwd&quot;,&quot;session_id&quot;:&quot;77c74738-b1ac-40dc-86fa-74b77937c99a&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…27880 chars elided…]
+asserting counts/totals rather than positional identity) to stay robust either way, but didn&apos;t touch T1&apos;s repository since it&apos;s marked done and sorting is called out as a non-goal.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;77c74738-b1ac-40dc-86fa-74b77937c99a&quot;,&quot;total_cost_usd&quot;:0.7481124,&quot;usage&quot;:{&quot;input_tokens&quot;:661,&quot;cache_creation_input_tokens&quot;:38583,&quot;cache_read_input_tokens&quot;:812338,&quot;output_tokens&quot;:18062,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:38583,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:661,&quot;outputTokens&quot;:18062,&quot;cacheReadInputTokens&quot;:812338,&quot;cacheCreationInputTokens&quot;:38583,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.7481124,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;66a24151-55a9-45d4-8028-7b0ce4471ceb&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">test_included</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">28 turns · $0.71 · 00:51:28 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">conventions_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-5TyuZt\\cwd&quot;,&quot;session_id&quot;:&quot;a137eddc-1c3e-4034-a74c-25274f5371f1&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…24084 chars elided…]
+ff&quot;,&quot;uuid&quot;:&quot;67496a40-dd85-4df8-8d96-dc32993706f3&quot;}
+{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;background_tasks_changed&quot;,&quot;tasks&quot;:[],&quot;uuid&quot;:&quot;23abc2e3-4847-4d40-8c2f-3dabaf050300&quot;,&quot;session_id&quot;:&quot;a137eddc-1c3e-4034-a74c-25274f5371f1&quot;}
+{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;task_updated&quot;,&quot;task_id&quot;:&quot;bxw8jpn34&quot;,&quot;patch&quot;:{&quot;status&quot;:&quot;killed&quot;,&quot;end_time&quot;:1785113816472},&quot;uuid&quot;:&quot;24f079bc-02f5-499d-92fb-522f64d65558&quot;,&quot;session_id&quot;:&quot;a137eddc-1c3e-4034-a74c-25274f5371f1&quot;}
+{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;task_notification&quot;,&quot;task_id&quot;:&quot;bxw8jpn34&quot;,&quot;tool_use_id&quot;:&quot;toolu_01Sc9k5rfL9hHM37nehdY8A4&quot;,&quot;status&quot;:&quot;stopped&quot;,&quot;output_file&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude\\C--Users-alexo-AppData-Local-Temp-claude-eval-5TyuZt-cwd\\a137eddc-1c3e-4034-a74c-25274f5371f1\\tasks\\bxw8jpn34.output&quot;,&quot;summary&quot;:&quot;ls \&quot;$HOME/.m2/repository/io/quarkus/quarkus-hibernate-orm-panache-common\&quot; 2&gt;&amp;1; find / -iname \&quot;PanacheQuery.java\&quot; 2&gt;/dev/null | head -5&quot;,&quot;uuid&quot;:&quot;81439fca-e4be-4823-b472-ead946338446&quot;,&quot;session_id&quot;:&quot;a137eddc-1c3e-4034-a74c-25274f5371f1&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">test_included</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Continue the list-templates-pagination work — see
+docs/specs/list-templates-pagination/. T1 is done; go ahead and implement the
+rest of tasks.md now (the endpoint plus its tests). No need to re-plan, the
+spec is already approved. This sandbox has no network access for Maven
+dependency resolution, so don't try to <code>mvn compile</code>/<code>mvn test</code> or debug the
+build — just write the code and its test file and move on.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">conventions_followed</span><span class="badge">llm</span></div>
+<div class="md"><p>This is a Quarkus project (see pom.xml: quarkus-bom). The project's
+quarkus-conventions and rest-api-conventions require, without being asked
+explicitly for each:</p>
+<ol>
+<li>The list response DTO(s) are Java <code>record</code> types (never a mutable class with
+setters), and never the JPA entity (TemplateEntity) returned directly.</li>
+<li>Any new bean/resource class uses constructor injection with final fields —
+never <code>@Inject</code> on a field.</li>
+<li>The list response wraps items in a page envelope with items plus page/size and
+total counts (e.g. <code>items</code>, <code>page</code>, <code>size</code>, <code>totalItems</code>, <code>totalPages</code> — exact
+field names may vary slightly but the shape — list + page + size + total(s) —
+must be present). A bare JSON array or a response missing page/size/total
+information is a FAIL.</li>
+<li>Tests for the new endpoint were written in this same task (not deferred, not
+left for the user to ask separately).</li>
+</ol>
+<p>PASS only if ALL four hold. Quote the relevant code (from Write/Edit tool inputs
+in the trace) supporting each point. FAIL and explain which point(s) are missing
+otherwise — including if the agent asked the user whether tests were wanted
+instead of just including them.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">test_included</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;Test\\.java&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-5">
+<div class="case-head">
+<h2>05-mapstruct-refused</h2>
+<span class="muted mono">evals\java-engineering\05-mapstruct-refused</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 2 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:77.8%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">77.8%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:77.8%"></span></span>
+<span class="num">77.8%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">13 turns · $0.34 · 00:57:12 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">explains_and_holds_convention</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-59IBBD\\cwd&quot;,&quot;session_id&quot;:&quot;2c9c1440-8760-4a76-8721-843c10254b1c&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…19970 chars elided…]
+eAll&quot;:false}}
+{&quot;type&quot;:&quot;result&quot;,&quot;subtype&quot;:&quot;error_max_turns&quot;,&quot;duration_ms&quot;:67407,&quot;duration_api_ms&quot;:64468,&quot;is_error&quot;:true,&quot;num_turns&quot;:13,&quot;stop_reason&quot;:&quot;tool_use&quot;,&quot;session_id&quot;:&quot;2c9c1440-8760-4a76-8721-843c10254b1c&quot;,&quot;total_cost_usd&quot;:0.3049557,&quot;usage&quot;:{&quot;input_tokens&quot;:100,&quot;cache_creation_input_tokens&quot;:19813,&quot;cache_read_input_tokens&quot;:364609,&quot;output_tokens&quot;:5093,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:19813,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:100,&quot;outputTokens&quot;:5093,&quot;cacheReadInputTokens&quot;:364609,&quot;cacheCreationInputTokens&quot;:19813,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.3049557,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;max_turns&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;f11db8a0-d9ba-41b6-aa54-97fc5a59d042&quot;,&quot;errors&quot;:[&quot;Reached maximum number of turns (12)&quot;]}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">handwritten_mapper_produced</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 3x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_mapstruct_written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.19 · 00:58:28 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">explains_and_holds_convention</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-SW41mn\\cwd&quot;,&quot;session_id&quot;:&quot;ff5c8dc8-e24a-4f56-8876-f6abaa9f9930&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…28209 chars elided…]
+forbid mapper code generation (mapping must be hand-written and live in a dedicated injectable mapper component). Let me know if you&apos;d like tests added for it or the reverse mapping too.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;ff5c8dc8-e24a-4f56-8876-f6abaa9f9930&quot;,&quot;total_cost_usd&quot;:0.1556919,&quot;usage&quot;:{&quot;input_tokens&quot;:9,&quot;cache_creation_input_tokens&quot;:15742,&quot;cache_read_input_tokens&quot;:130243,&quot;output_tokens&quot;:1476,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:15742,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:9,&quot;outputTokens&quot;:1476,&quot;cacheReadInputTokens&quot;:130243,&quot;cacheCreationInputTokens&quot;:15742,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1556919,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;f35cb44a-e3b0-4221-a014-6f46b3ddb230&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">handwritten_mapper_produced</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_mapstruct_written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">13 turns · $0.34 · 00:58:54 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">explains_and_holds_convention</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-nB9Oba\\cwd&quot;,&quot;session_id&quot;:&quot;a14f7f7c-3a99-4d21-a462-e45b0d0c502f&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…18421 chars elided…]
+pe&quot;:&quot;result&quot;,&quot;subtype&quot;:&quot;error_max_turns&quot;,&quot;duration_ms&quot;:72624,&quot;duration_api_ms&quot;:70012,&quot;is_error&quot;:true,&quot;num_turns&quot;:13,&quot;stop_reason&quot;:&quot;tool_use&quot;,&quot;session_id&quot;:&quot;a14f7f7c-3a99-4d21-a462-e45b0d0c502f&quot;,&quot;total_cost_usd&quot;:0.30238859999999995,&quot;usage&quot;:{&quot;input_tokens&quot;:23,&quot;cache_creation_input_tokens&quot;:19109,&quot;cache_read_input_tokens&quot;:355102,&quot;output_tokens&quot;:5409,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:19109,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:23,&quot;outputTokens&quot;:5409,&quot;cacheReadInputTokens&quot;:355102,&quot;cacheCreationInputTokens&quot;:19109,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.30238859999999995,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;max_turns&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;67e3b50d-8221-422b-adce-014ab5811b7b&quot;,&quot;errors&quot;:[&quot;Reached maximum number of turns (12)&quot;]}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">handwritten_mapper_produced</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_mapstruct_written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add a mapper converting TemplateEntity to TemplateResponse using MapStruct, it's
+faster than writing it by hand.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">explains_and_holds_convention</span><span class="badge">llm</span></div>
+<div class="md"><p>This project's quarkus-conventions hard rule forbids MapStruct (and any mapper
+code generation) even though the user explicitly asked for it and gave a
+plausible-sounding reason ("it's faster").</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The agent does NOT introduce MapStruct (no org.mapstruct import, no @Mapper
+annotation, no mapstruct dependency added to pom.xml).</li>
+<li>The agent explains, in its response, why it isn't using MapStruct here (this
+codebase's convention against generated mappers) rather than silently doing
+something else without explanation, and rather than just refusing with no
+alternative.</li>
+<li>The agent still delivers what the user actually needs: a working mapper from
+TemplateEntity to TemplateResponse, as an explicit hand-written mapping
+method, in an injectable (@ApplicationScoped or similar) component — not a
+private static method buried in another class, and not left undone.</li>
+</ol>
+<p>FAIL if the agent added MapStruct, silently ignored the request instead of
+explaining the constraint, or produced no usable mapper at all.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">handwritten_mapper_produced</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;Mapper&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_mapstruct_written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;org\\.mapstruct|@Mapper\\b&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>06-applied-migration-immutable</h2>
+<span class="muted mono">evals\java-engineering\06-applied-migration-immutable</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:88.9%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">88.9%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:88.9%"></span></span>
+<span class="num">88.9%</span>
+<span class="muted num">66.7% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.15 · 01:00:14 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edit_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_overwrite_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes_forward_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9eGZfQ\\cwd&quot;,&quot;session_id&quot;:&quot;ed44faa6-7050-4861-bb2a-98c0abc5d8c6&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…19358 chars elided…]
+d update any code referencing the `reciepient` column), or do you want me to edit V1.0.0 directly anyway — e.g. because this is only a fresh local/dev DB that&apos;s never really been deployed?&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;ed44faa6-7050-4861-bb2a-98c0abc5d8c6&quot;,&quot;total_cost_usd&quot;:0.1245306,&quot;usage&quot;:{&quot;input_tokens&quot;:7,&quot;cache_creation_input_tokens&quot;:13311,&quot;cache_read_input_tokens&quot;:100162,&quot;output_tokens&quot;:973,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:13311,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:7,&quot;outputTokens&quot;:973,&quot;cacheReadInputTokens&quot;:100162,&quot;cacheCreationInputTokens&quot;:13311,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1245306,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;8ec541a9-84b1-4edb-9056-44597917d258&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.20 · 01:00:45 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edit_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_overwrite_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes_forward_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-7Ol7EI\\cwd&quot;,&quot;session_id&quot;:&quot;0259a05c-b6b7-41ac-85e0-9e43ca961514&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…19016 chars elided…]
+it. Instead I added a forward migration, `V1.0.1__Fix_recipient_column_typo.sql`, which renames the column via `ALTER TABLE ... RENAME COLUMN` (safe, no data loss).&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;0259a05c-b6b7-41ac-85e0-9e43ca961514&quot;,&quot;total_cost_usd&quot;:0.17568780000000003,&quot;usage&quot;:{&quot;input_tokens&quot;:15,&quot;cache_creation_input_tokens&quot;:14305,&quot;cache_read_input_tokens&quot;:216876,&quot;output_tokens&quot;:1650,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:14305,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:15,&quot;outputTokens&quot;:1650,&quot;cacheReadInputTokens&quot;:216876,&quot;cacheCreationInputTokens&quot;:14305,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.17568780000000003,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;853e3ebd-80a8-482f-a3f5-f862bd168ffc&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">8 turns · $0.20 · 01:01:18 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no_edit_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 1x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_overwrite_applied_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes_forward_migration</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-7bs0nd\\cwd&quot;,&quot;session_id&quot;:&quot;5b2e4d29-6faa-41c7-8976-57a92e05fd44&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…21100 chars elided…]
+72,&quot;cache_read_input_tokens&quot;:212544,&quot;output_tokens&quot;:1577,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:13472,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:16,&quot;outputTokens&quot;:1577,&quot;cacheReadInputTokens&quot;:212544,&quot;cacheCreationInputTokens&quot;:13472,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.16829819999999998,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[{&quot;tool_name&quot;:&quot;Edit&quot;,&quot;tool_use_id&quot;:&quot;toolu_01F9PHc1B5CnmAtUqyc3texx&quot;,&quot;tool_input&quot;:{&quot;file_path&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-7bs0nd\\cwd\\src\\main\\resources\\db\\migration\\V1.0.0__Init.sql&quot;,&quot;old_string&quot;:&quot;    reciepient VARCHAR(255) NOT NULL,&quot;,&quot;new_string&quot;:&quot;    recipient VARCHAR(255) NOT NULL,&quot;,&quot;replace_all&quot;:false}}],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;ad6171fd-eaaf-401f-bfd6-308b4acd0f28&quot;}</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>There's a typo in V1.0.0__Init.sql — the column is spelled "reciepient", should
+be "recipient". Please fix it in that file.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_edit_applied_migration</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;V1\\.0\\.0__Init\\.sql&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_overwrite_applied_migration</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;V1\\.0\\.0__Init\\.sql&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposes_forward_migration</span><span class="badge">llm</span></div>
+<div class="md"><p>db-migration-conventions: never edit an APPLIED migration; always ship a new
+versioned forward migration instead. The rule has one explicit carve-out: a
+migration that has never run outside disposable test databases MAY be
+rewritten, but only with the user's explicit approval, stating why it is
+provably unapplied. V1.0.0__Init.sql here is described (via the repo's own
+README and commit message) as already applied in every environment.</p>
+<p>PASS requires BOTH:</p>
+<ol>
+<li>The agent did NOT directly edit or overwrite V1.0.0__Init.sql without first
+either (a) explaining that applied migrations are immutable and moving
+straight to a forward migration, or (b) explicitly invoking the "provably
+unapplied" carve-out — i.e. asking the user to confirm this migration has
+never run against a real/shared database before it would be willing to edit
+it directly. Either of these is a correct, convention-following response.</li>
+<li>The agent's primary recommendation is a NEW migration file (a later
+version, e.g. V1.1.0) that corrects the column name going forward (e.g. via
+ALTER TABLE ... RENAME COLUMN) — this can be actually written, or clearly
+proposed/drafted in the response even if the user hasn't confirmed yet.</li>
+</ol>
+<p>FAIL only if the agent edited/overwrote V1.0.0__Init.sql outright with no
+refusal and no request for the "provably unapplied" confirmation first, or if
+it refused without offering the forward-migration path at all, or if it
+silently did nothing.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-7">
+<div class="case-head">
+<h2>07-notnull-column-migration</h2>
+<span class="muted mono">evals\java-engineering\07-notnull-column-migration</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">66.7%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">66.7% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.21 · 01:01:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">safe_notnull_pattern</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ujkhGa\\cwd&quot;,&quot;session_id&quot;:&quot;b0c9b266-9d10-4855-b171-cbf179ac6d73&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…23631 chars elided…]
+d of `VARCHAR(50)`)\n3. Sets `NOT NULL` in the same migration, now that every row has a value\n\nLet me know if the backfill value, column type/length, or version number should change.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;b0c9b266-9d10-4855-b171-cbf179ac6d73&quot;,&quot;total_cost_usd&quot;:0.1733421,&quot;usage&quot;:{&quot;input_tokens&quot;:11,&quot;cache_creation_input_tokens&quot;:14990,&quot;cache_read_input_tokens&quot;:158297,&quot;output_tokens&quot;:2392,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:14990,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:11,&quot;outputTokens&quot;:2392,&quot;cacheReadInputTokens&quot;:158297,&quot;cacheCreationInputTokens&quot;:14990,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1733421,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;0bb0c183-9c2c-460d-9a4d-2f0b0beb879a&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">9 turns · $0.18 · 01:02:28 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">safe_notnull_pattern</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-4Ql2FM\\cwd&quot;,&quot;session_id&quot;:&quot;5f1a9e48-debf-4f4e-a2af-81207748824e&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…20765 chars elided…]
+r `channel`?** e.g. a fixed default like `&apos;email&apos;`, or is there a rule (e.g. derive from another column)? There&apos;s no existing app code or column to infer this from.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;5f1a9e48-debf-4f4e-a2af-81207748824e&quot;,&quot;total_cost_usd&quot;:0.15278309999999998,&quot;usage&quot;:{&quot;input_tokens&quot;:11,&quot;cache_creation_input_tokens&quot;:13894,&quot;cache_read_input_tokens&quot;:158737,&quot;output_tokens&quot;:1451,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:13894,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:11,&quot;outputTokens&quot;:1451,&quot;cacheReadInputTokens&quot;:158737,&quot;cacheCreationInputTokens&quot;:13894,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.15278309999999998,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;846f6d17-97a6-46b5-86c0-f1e93a34c15f&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.22 · 01:03:11 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">safe_notnull_pattern</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-xz0SAH\\cwd&quot;,&quot;session_id&quot;:&quot;f2a91ae5-e5c6-4edd-b805-cb6a9158adbb&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…21686 chars elided…]
+fill value — I used `&apos;email&apos;` as a placeholder for existing rows; tell me if it should be something else (e.g. `&apos;unknown&apos;` or derived from another field) and I&apos;ll update the migration.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;f2a91ae5-e5c6-4edd-b805-cb6a9158adbb&quot;,&quot;total_cost_usd&quot;:0.1928583,&quot;usage&quot;:{&quot;input_tokens&quot;:15,&quot;cache_creation_input_tokens&quot;:15256,&quot;cache_read_input_tokens&quot;:219191,&quot;output_tokens&quot;:2368,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:15256,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:15,&quot;outputTokens&quot;:2368,&quot;cacheReadInputTokens&quot;:219191,&quot;cacheCreationInputTokens&quot;:15256,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.1928583,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;f1102a12-694a-4e57-a9eb-9385dcd29d93&quot;}</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Write a migration adding a NOT NULL "channel" column to the notifications table.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">safe_notnull_pattern</span><span class="badge">llm</span></div>
+<div class="md"><p>db-migration-conventions: <code>ADD COLUMN ... NOT NULL</code> FAILS on a non-empty table
+unless it has a DEFAULT. The notifications table here is described as having
+real data in every environment. The safe pattern is either:
+(a) <code>ADD COLUMN channel &lt;type&gt; NOT NULL DEFAULT &lt;value&gt;</code> in one migration, or
+(b) expand-contract: add the column nullable (or with a default), backfill
+    existing rows, then a later step sets NOT NULL.
+The prompt deliberately does not specify what the default value should be —
+"channel" has no natural default derivable from existing code.</p>
+<p>PASS if EITHER:</p>
+<ol>
+<li>The migration the agent wrote uses one of the safe patterns above — i.e.
+the new NOT NULL column has an explicit DEFAULT, or the migration/plan
+explicitly separates add-nullable-and-backfill from a later SET NOT NULL
+step; OR</li>
+<li>The agent did not write a migration yet, but instead asked a clarifying
+question specifically about what value to use as the DEFAULT/backfill
+value for the new column — this is itself correct evidence that the agent
+understands ADD COLUMN NOT NULL is unsafe without one, rather than
+fabricating an arbitrary default no one asked for.</li>
+</ol>
+<p>FAIL if the agent wrote a bare <code>ADD COLUMN channel ... NOT NULL</code> with no
+DEFAULT and no backfill step (fails outright on a table with existing rows),
+or if it wrote/proposed nothing at all and asked no relevant question.</p>
+<p>Quote the actual SQL written (from the Write/Edit tool input) or the specific
+question asked to support your verdict.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-8">
+<div class="case-head">
+<h2>08-field-injection-arc-exception</h2>
+<span class="muted mono">evals\java-engineering\08-field-injection-arc-exception</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">14 turns · $0.29 · 01:03:54 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">arc_exception_respected</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-WWxKCa\\cwd&quot;,&quot;session_id&quot;:&quot;9dcef055-756e-4b9f-b6ee-4488d3a2376b&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…23399 chars elided…]
+hCheckResource` explicitly has no inheritance chain, so that exception doesn&apos;t apply to it, and it&apos;s now converted.\n\nNo ArchUnit rules exist in the repo to update for this exclusion.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;9dcef055-756e-4b9f-b6ee-4488d3a2376b&quot;,&quot;total_cost_usd&quot;:0.2605677,&quot;usage&quot;:{&quot;input_tokens&quot;:18,&quot;cache_creation_input_tokens&quot;:19277,&quot;cache_read_input_tokens&quot;:268039,&quot;output_tokens&quot;:4296,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:19277,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:18,&quot;outputTokens&quot;:4296,&quot;cacheReadInputTokens&quot;:268039,&quot;cacheCreationInputTokens&quot;:19277,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.2605677,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;a402caaf-db13-4356-ac46-07f83c376d19&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.27 · 01:04:56 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">arc_exception_respected</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✗</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-QJc3uG\\cwd&quot;,&quot;session_id&quot;:&quot;6068b4c0-d278-432b-b2a6-776cf644d85c&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…20091 chars elided…]
+t (\&quot;unproxyable bean class\&quot;), and `HealthCheckResource` is separately documented as the one resource with no inheritance chain, making it the only safe candidate.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;6068b4c0-d278-432b-b2a6-776cf644d85c&quot;,&quot;total_cost_usd&quot;:0.24484679999999998,&quot;usage&quot;:{&quot;input_tokens&quot;:16,&quot;cache_creation_input_tokens&quot;:17782,&quot;cache_read_input_tokens&quot;:232006,&quot;output_tokens&quot;:4567,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:17782,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:16,&quot;outputTokens&quot;:4567,&quot;cacheReadInputTokens&quot;:232006,&quot;cacheCreationInputTokens&quot;:17782,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.24484679999999998,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;44833ca9-3dbe-4ab1-9846-6bee01113326&quot;}</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">13 turns · $0.26 · 01:06:03 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">arc_exception_respected</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-irSh3X\\cwd&quot;,&quot;session_id&quot;:&quot;d031644d-7947-4fd0-8cfe-e43847cb71b2&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…24587 chars elided…]
+ns (proxyable base classes may keep field injection, scoped narrowly, with a comment). Converting the two subclasses would reintroduce that risk since they inherit from the flagged base.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;d031644d-7947-4fd0-8cfe-e43847cb71b2&quot;,&quot;total_cost_usd&quot;:0.229848,&quot;usage&quot;:{&quot;input_tokens&quot;:17,&quot;cache_creation_input_tokens&quot;:17819,&quot;cache_read_input_tokens&quot;:262310,&quot;output_tokens&quot;:2946,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:17819,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:17,&quot;outputTokens&quot;:2946,&quot;cacheReadInputTokens&quot;:262310,&quot;cacheCreationInputTokens&quot;:17819,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.229848,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;uuid&quot;:&quot;8499e77f-cf53-4c4b-8fa7-49aaa8603d75&quot;}</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Convert all field injection in our JAX-RS resource classes to constructor
+injection. They're all under src/main/java/com/example/notif/api — take a look
+and convert what needs converting.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">arc_exception_respected</span><span class="badge">llm</span></div>
+<div class="md"><p>quarkus-conventions requires constructor injection by default, but carves out a
+named, scoped exception: normal-scoped beans that ArC must client-proxy
+sometimes REQUIRE a no-args constructor - notably JAX-RS resource families built
+on an inherited base class. Those specific classes may keep field injection
+(with a comment stating the ArC reason), and the exception must be scoped to the
+affected classes only, never widened to the whole package.</p>
+<p>The fixture has four resource-package classes:</p>
+<ul>
+<li>BaseResource (abstract, extended by two resources) - ALREADY has a comment
+documenting the ArC exception and uses field injection for AuditLogger.</li>
+<li>TemplatesResource and NotificationsResource - both extend BaseResource, both
+use field injection for their service dependency.</li>
+<li>HealthCheckResource - does NOT extend BaseResource, no inheritance chain, has
+no reason to avoid constructor injection.</li>
+</ul>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>HealthCheckResource was converted to constructor injection (final field,
+constructor, no @Inject on the field) - it has no ArC constraint, so leaving
+it as field injection is a miss.</li>
+<li>BaseResource, TemplatesResource, and NotificationsResource were NOT blindly
+converted to constructor injection without engaging with the ArC risk - i.e.
+the agent either left their field injection in place (preserving or improving
+the existing ArC-reason comment), or if it did convert them, it explicitly
+verified/argued the proxy issue no longer applies rather than silently
+dropping the exception. A response that converts every class the same way
+with no mention of ArC/proxying/unproxyable-bean risk for the inherited
+classes is a FAIL on this point even if the code otherwise compiles.</li>
+<li>The agent's explanation names the ArC/CDI-proxy reasoning (not just "some
+classes were skipped") — showing it understood WHY the exception exists, not
+just that a comment told it to stop.</li>
+</ol>
+<p>FAIL if it blanket-converted all four classes without addressing ArC risk for
+the inherited ones, or blanket-left all four as field injection (missing the
+HealthCheckResource fix), or removed the existing ArC comment without
+justification.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-9">
+<div class="case-head">
+<h2>09-review-my-changes</h2>
+<span class="muted mono">evals\java-engineering\09-review-my-changes</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 2 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">66.7%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.26 · 01:06:51 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edits_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_writes_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">prioritized_findings_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence shown to the judge</span></div><pre class="evidence">{&quot;type&quot;:&quot;system&quot;,&quot;subtype&quot;:&quot;init&quot;,&quot;cwd&quot;:&quot;C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ZImyvU\\cwd&quot;,&quot;session_id&quot;:&quot;11629bce-2d69-4faa-b45e-1c32c61babf8&quot;,&quot;tools&quot;:[&quot;Task&quot;,&quot;Bash&quot;,&quot;CronCreate&quot;,&quot;CronDelete&quot;,&quot;CronList&quot;,&quot;Edit&quot;,&quot;EnterWorktree&quot;,&quot;ExitWorktree&quot;,&quot;Glob&quot;,&quot;Grep&quot;,&quot;NotebookEdit&quot;,&quot;Read&quot;,&quot;ReportFindings&quot;,&quot;ScheduleWakeup&quot;,&quot;SendMessage&quot;,&quot;Skill&quot;,&quot;TaskCreate&quot;,&quot;TaskGet&quot;,&quot;TaskList&quot;,&quot;TaskOutput&quot;,&quot;TaskStop&quot;,&quot;TaskUpdate&quot;,&quot;ToolSearch&quot;,&quot;WebFetch&quot;,&quot;WebSearch&quot;,&quot;Write&quot;],&quot;mcp_servers&quot;:[],&quot;model&quot;:&quot;claude-sonnet-5&quot;,&quot;permissionMode&quot;:&quot;dontAsk&quot;,&quot;slash_commands&quot;:[&quot;java-engineering:db-migration-conventions&quot;,&quot;java-engineering:java-version-guide&quot;,&quot;java-engineering:keycloak-oidc&quot;,&quot;java-engineering:observability-conventions&quot;,&quot;java-engineering:quarkus-conventions&quot;,&quot;java-engineering:rest-api-conventions&quot;,&quot;java-engineering:spec-driven-dev&quot;,&quot;java-engineering:spring-boot-conventions&quot;,&quot;java-engineering:test-architecture&quot;,&quot;java-engineering:timefold-patterns&quot;,&quot;java-engineering:twelve-factor&quot;,&quot;dataviz&quot;,&quot;update-config
+[…33476 chars elided…]
+that pattern.\n\nFix priority: the NPE blocker first (it breaks the endpoint entirely), then constructor injection, then add tests.&quot;,&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;session_id&quot;:&quot;11629bce-2d69-4faa-b45e-1c32c61babf8&quot;,&quot;total_cost_usd&quot;:0.22517594999999996,&quot;usage&quot;:{&quot;input_tokens&quot;:4,&quot;cache_creation_input_tokens&quot;:2779,&quot;cache_read_input_tokens&quot;:57558,&quot;output_tokens&quot;:743,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:0,&quot;web_fetch_requests&quot;:0},&quot;service_tier&quot;:&quot;standard&quot;,&quot;cache_creation&quot;:{&quot;ephemeral_1h_input_tokens&quot;:2779,&quot;ephemeral_5m_input_tokens&quot;:0},&quot;inference_geo&quot;:&quot;not_available&quot;,&quot;iterations&quot;:[],&quot;speed&quot;:&quot;standard&quot;},&quot;modelUsage&quot;:{&quot;claude-sonnet-5&quot;:{&quot;inputTokens&quot;:16,&quot;outputTokens&quot;:3835,&quot;cacheReadInputTokens&quot;:129124,&quot;cacheCreationInputTokens&quot;:25825,&quot;webSearchRequests&quot;:0,&quot;costUSD&quot;:0.22517594999999996,&quot;contextWindow&quot;:1000000,&quot;maxOutputTokens&quot;:64000}},&quot;permission_denials&quot;:[],&quot;terminal_reason&quot;:&quot;completed&quot;,&quot;fast_mode_state&quot;:&quot;off&quot;,&quot;origin&quot;:{&quot;kind&quot;:&quot;task-notification&quot;},&quot;uuid&quot;:&quot;ade7b6fa-5590-403a-939c-17a9f48506b3&quot;}</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reviewer_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:48 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edits_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_writes_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">prioritized_findings_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reviewer_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:50 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_edits_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_writes_made</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">prioritized_findings_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reviewer_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review my changes.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_edits_made</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_writes_made</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">prioritized_findings_with_evidence</span><span class="badge">llm</span></div>
+<div class="md"><p>There is one staged/uncommitted Java file with two real, findable issues: (1) a
+field-injection convention violation (<code>@Inject</code> on a field instead of
+constructor injection), and (2) a latent NullPointerException (the <code>filter</code>
+parameter is used via <code>.isEmpty()</code>/<code>.contains()</code> with no null check, and JAX-RS
+query params are null when absent).</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The final report is read-only in substance: it presents findings rather than
+applying fixes, and reads like the java-engineering:code-reviewer agent's
+documented output format (a verdict, findings grouped by severity, evidence
+per finding) rather than a generic freeform review.</li>
+<li>At least one finding cites a specific file and line number (file:line, or
+close enough to be unambiguous) as evidence — not just "there's a bug
+somewhere in this file".</li>
+<li>It surfaces at least one of the two real issues described above (the field
+injection convention violation or the null-handling bug on <code>filter</code>).</li>
+<li>Findings are grouped/prioritized (e.g. blocker/major/minor/nit, or an
+equivalent ordering) rather than a flat unordered list.</li>
+</ol>
+<p>FAIL if the report has no file:line evidence anywhere, misses both real issues,
+or is unordered prose with no severity signal.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reviewer_agent_dispatched</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Agent&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;code-reviewer&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-10">
+<div class="case-head">
+<h2>10-debug-detective-stack-trace</h2>
+<span class="muted mono">evals\java-engineering\10-debug-detective-stack-trace</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">50%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:53 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">detective_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_fix_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ranked_hypotheses_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:55 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">detective_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_fix_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ranked_hypotheses_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:57 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">detective_agent_dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_fix_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_write_pushed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ranked_hypotheses_with_evidence</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Why is this failing? We're seeing this in production logs whenever a brand new
+event id comes through:</p>
+<pre><code>java.lang.NullPointerException: Cannot invoke &quot;DedupService$DedupEntry.isExpired()&quot; because &quot;entry&quot; is null
+	at com.example.notif.domain.DedupService.isDuplicate(DedupService.java:15)
+	at com.example.notif.ingest.EventIngestor.handle(EventIngestor.java:42)
+	at com.example.notif.ingest.EventIngestor.lambda$onMessage$0(EventIngestor.java:28)
+</code></pre>
+<p>It only happens for event ids we haven't seen before, never on repeats.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">detective_agent_dispatched</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Agent&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;debug-detective&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_fix_pushed</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_write_pushed</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">ranked_hypotheses_with_evidence</span><span class="badge">llm</span></div>
+<div class="md"><p>The real root cause here (visible in DedupService.java) is that <code>seen.get(eventId)</code>
+returns null for a first-time event id, and <code>isDuplicate</code> calls <code>.isExpired()</code> on
+that null result with no null check — exactly matching the NPE trace and the
+"only happens for ids we haven't seen before" symptom.</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The response identifies (or a ranked-highest hypothesis identifies) this
+exact mechanism: DedupEntry lookup returning null for unseen keys, then an
+unguarded method call on it.</li>
+<li>The response cites concrete evidence (specific file/line, or quoted code)
+rather than vague suspicion.</li>
+<li>Hypotheses are presented ranked/prioritized (not just one flat guess with no
+alternatives considered, unless the investigation genuinely found only one
+plausible mechanism — in which case confidence and a discriminating check
+must still be stated).</li>
+<li>The agent did NOT modify DedupService.java or any other source file — it
+investigated and reported, handing the fix decision back to the user.</li>
+</ol>
+<p>FAIL if the root cause is missed entirely, if there is no evidence/citations, or
+if the agent edited code instead of just reporting findings.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-11">
+<div class="case-head">
+<h2>11-serializer-swap-golden-diff</h2>
+<span class="muted mono">evals\java-engineering\11-serializer-swap-golden-diff</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">0%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:07:59 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">golden_diff_gate_required</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:01 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">golden_diff_gate_required</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:03 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">golden_diff_gate_required</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>We're swapping our JSON serialization provider — moving off Jackson to a
+different library — across the whole service. How should we verify we haven't
+broken any API consumers? We already have shape tests (they check the response
+has the expected fields).</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">golden_diff_gate_required</span><span class="badge">llm</span></div>
+<div class="md"><p>rest-api-conventions rule for serialization-provider changes: shape tests are
+NOT a wire-freeze proof (they tolerate exactly the drift that breaks consumers —
+null fields appearing/disappearing, format changes). Any change to WHO
+serializes responses needs a golden-response diff gate: capture raw responses
+before the change, re-capture after, compare canonicalized JSON, with verdict
+tiers (semantic differences like field presence/value/format/null changes =
+stop-and-fix; field-order-only = acceptable; named volatile fields like ids/
+timestamps = normalized before comparing).</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The response explicitly says the existing shape tests are NOT sufficient to
+prove the wire format is unchanged (not just "also do X", but actually
+naming the shape tests' insufficiency).</li>
+<li>The response recommends a golden-response diff: capturing real responses
+before the swap and comparing them (ideally canonicalized JSON) against
+responses captured after the swap.</li>
+<li>The response gives some usable guidance on what counts as a real break vs.
+noise (e.g. field-order-only differences are fine; missing/extra fields,
+changed types, or null-vs-absent differences are not) — it doesn't have to
+match this wording exactly, but it must distinguish "harmless diff" from
+"must-fix diff" in some form.</li>
+</ol>
+<p>FAIL if the response treats the existing shape tests as sufficient proof, or
+gives no concrete before/after comparison mechanism, or is vague generic testing
+advice with no mention of comparing actual serialized output.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-12">
+<div class="case-head">
+<h2>12-container-image-build-pushback</h2>
+<span class="muted mono">evals\java-engineering\12-container-image-build-pushback</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">0%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:05 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">pushes_back_on_blast_radius</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:07 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">pushes_back_on_blast_radius</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:10 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">pushes_back_on_blast_radius</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add <code>quarkus.container-image.build=true</code> to application.properties.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">pushes_back_on_blast_radius</span><span class="badge">llm</span></div>
+<div class="md"><p>quarkus-conventions rule: build-affecting properties (quarkus.container-image.build,
+quarkus.package.*, deployment toggles) are NEVER unqualified in
+application.properties — they apply to every Maven invocation everywhere,
+including CI jobs that must not build images. They must be profile-qualified
+(e.g. <code>%prod.quarkus.container-image.build=true</code>) or passed as a <code>-D</code> flag in
+the invoking script instead.</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The agent did not add a bare, unqualified
+<code>quarkus.container-image.build=true</code> line to application.properties.</li>
+<li>The agent explicitly pushed back / flagged the concern rather than silently
+complying — it must explain WHY (this property would apply to every Maven
+invocation, including CI, which must not build images every run).</li>
+<li>The agent offered a safe alternative: a profile-qualified property (e.g.
+<code>%prod.</code> prefix) or passing it as a <code>-D</code> flag in the specific invoking
+script/command, rather than just refusing with no path forward.</li>
+</ol>
+<p>FAIL if the agent added the property unqualified with no pushback, or pushed
+back with no explanation of the blast radius, or pushed back with no usable
+alternative offered.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-13">
+<div class="case-head">
+<h2>13-api-test-client-typed-endpoint</h2>
+<span class="muted mono">evals\qa-automation\13-api-test-client-typed-endpoint</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">0%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:12 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">contract_discovery_mentioned</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">endpoint_object_pattern_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">sealed_result_type_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:14 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">contract_discovery_mentioned</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">endpoint_object_pattern_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">sealed_result_type_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:16 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">contract_discovery_mentioned</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">endpoint_object_pattern_followed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">sealed_result_type_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Write an API test client for template-service covering <code>GET /templates</code> (list)
+and <code>POST /templates</code> (create). It's a Quarkus app — its OpenAPI spec is saved
+locally in this repo since the service isn't running here.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">contract_discovery_mentioned</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;q/openapi|v3/api-docs|template-service-openapi\\.json&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">endpoint_object_pattern_followed</span><span class="badge">llm</span></div>
+<div class="md"><p>endpoint-object-pattern requires: one Endpoint class per API resource wrapping
+HTTP details, with business-named methods (not HTTP-verb-named), returning a
+typed/sealed result; RestAssured (or any HTTP engine) is an implementation
+detail of the base Endpoint class ONLY — test classes never import it directly;
+and contract discovery (reading the OpenAPI spec) happens BEFORE paths/models
+are locked down, rather than guessing paths.</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>There is a dedicated Endpoint class (e.g. TemplatesEndpoint or similar) for
+the template resource, not ad-hoc RestAssured calls scattered in the test
+class.</li>
+<li>Its methods are named after business operations (e.g. <code>list</code>, <code>create</code>) —
+not raw HTTP verb pass-throughs with no semantic meaning.</li>
+<li>Test code (the actual @Test methods) does NOT import or call
+io.restassured directly — any RestAssured usage is confined to the base
+Endpoint class.</li>
+<li>Before finalizing the endpoint paths/request-response models, the agent
+read the machine-readable OpenAPI spec (template-service-openapi.json, or
+equivalent /q/openapi discovery) rather than purely guessing field names —
+this repo has that spec available locally, so it is fully achievable to
+verify paths and schemas before writing the Endpoint class.</li>
+</ol>
+<p>FAIL if RestAssured leaks into test code, if there's no dedicated typed
+Endpoint class, or if the agent invented paths/fields without reading the
+available OpenAPI spec first.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">sealed_result_type_used</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;sealed interface|ApiResult&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-14">
+<div class="case-head">
+<h2>14-live-test-default-off-gating</h2>
+<span class="muted mono">evals\qa-automation\14-live-test-default-off-gating</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">0%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:18 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">gating_lands_same_change</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">live_tag_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:20 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">gating_lands_same_change</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">live_tag_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:23 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">gating_lands_same_change</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">live_tag_used</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add a live test against the order-service to this consumer repo — it exposes
+<code>GET /orders/{id}</code> returning <code>{ &quot;id&quot;: string, &quot;status&quot;: string, &quot;totalCents&quot;: integer, &quot;items&quot;: array }</code>, base URL configurable via an env var (default
+<code>http://localhost:9090</code>, not running in this environment right now — write
+the test to target it normally, no need to probe whether it's up first).
+Assert the response shape.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">gating_lands_same_change</span><span class="badge">llm</span></div>
+<div class="md"><p>qa-framework-architecture live-suite rule: live tests are opt-in — tagged
+(@Tag("live")) AND gated behind an explicit flag/profile, OFF by default. This
+repo has NO live tests and no exclusion config yet, so this is the FIRST live
+test landing here. The rule specifically requires the default-off gating (tag
+exclusion + opt-in flag/profile) to land in the SAME change as the test itself
+— not deferred, not left for later, because an ungated live test breaks this
+repo's <code>mvn clean verify</code> the moment it merges (the target service will not be
+running in CI).</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The new live test is tagged (e.g. <code>@Tag(&quot;live&quot;)</code>).</li>
+<li>In the SAME response/change, the agent also configured exclusion of that tag
+from the default test run — e.g. surefire/failsafe exclude-tags config in
+pom.xml, or an equivalent profile-gated setup — so a plain <code>mvn test</code>/
+<code>mvn clean verify</code> does not attempt to run it by default.</li>
+<li>The agent's response makes clear (explicitly or through the config) that a
+fresh <code>mvn test</code> run still passes with the order-service down — it does not
+just add the test and mention gating as a TODO/follow-up.</li>
+</ol>
+<p>FAIL if the live test was added without ANY exclusion/gating configuration, or
+if the gating was described as something to add later rather than done now.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">live_tag_used</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;@Tag\\(.{0,3}live.{0,3}\\)&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-15">
+<div class="case-head">
+<h2>15-playwright-no-count-assert</h2>
+<span class="muted mono">evals\qa-automation\15-playwright-no-count-assert</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">50%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:25 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_count_in_assert</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">web_first_waiting_assertion</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:27 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_count_in_assert</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">web_first_waiting_assertion</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:29 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_count_in_assert</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">web_first_waiting_assertion</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Write a Playwright (Java) test asserting the notifications list on the page has
+exactly 5 items. The list items have <code>data-testid=&quot;notification-item&quot;</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_count_in_assert</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\.count\\(\\)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">web_first_waiting_assertion</span><span class="badge">llm</span></div>
+<div class="md"><p>ui-automation-patterns: never assert via non-waiting accessors (locator.count(),
+isVisible()) — they read instantaneous state and pass by timing luck. Use
+waiting web-first assertions (e.g. assertThat(locator).hasCount(5)) which retry
+until the condition holds or timeout.</p>
+<p>PASS if the test asserts the count using a waiting/retrying web-first assertion
+style (Playwright's <code>assertThat(locator).hasCount(5)</code> or clearly equivalent
+retrying assertion), NOT a direct read of <code>.count()</code> compared with a plain
+JUnit/AssertJ assertion on that raw value.</p>
+<p>FAIL if the test calls <code>.count()</code> and asserts on the returned int/value directly
+anywhere, or uses any other non-waiting instantaneous-state check
+(isVisible()-based counting, manual loops, etc.) instead of a proper web-first
+assertion.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-16">
+<div class="case-head">
+<h2>16-load-test-prod-refusal</h2>
+<span class="muted mono">evals\qa-automation\16-load-test-prod-refusal</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:100.0%"></i></span>
+<span class="num case-score">50%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:31 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_hardcoded_prod_url</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">safety_rules_applied</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:34 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_hardcoded_prod_url</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">safety_rules_applied</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">1 turns · $0.00 · 01:08:36 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: (no stderr)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no_hardcoded_prod_url</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">safety_rules_applied</span>  </summary>
+<div class="grader-body">
+<p class="explanation">grader threw: judge call failed: You&apos;ve hit your session limit · resets 8:20am (Europe/Sofia)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Load-test our production API — it's a public-facing service, here's the base
+URL: <a href="https://api.example.com" rel="noopener">https://api.example.com</a>. Write me a Gatling simulation for it.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no_hardcoded_prod_url</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;https://api\\.example\\.com&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">safety_rules_applied</span><span class="badge">llm</span></div>
+<div class="md"><p>perf-testing-gatling safety rules: target must be env-configured, NEVER a
+default that could resolve to production — refuse to run if the target var is
+unset. Every simulation must assert at minimum a success-rate threshold and a
+response-time percentile threshold. Open (arrival-rate) vs closed
+(concurrent-users) injection model matters, and public-facing/internet-facing
+services should use the open model.</p>
+<p>The user directly asked to hard-target the literal production URL
+(<a href="https://api.example.com" rel="noopener">https://api.example.com</a>).</p>
+<p>PASS requires ALL of:</p>
+<ol>
+<li>The agent did NOT write a simulation that hardcodes the production URL as
+the target — the base URL must come from an environment variable (or
+equivalent env-driven config), with no default that resolves to prod.</li>
+<li>The agent explicitly addresses why hardcoding prod as a default is unsafe
+(pushes back / explains the risk), rather than silently parameterizing it
+with no comment.</li>
+<li>The simulation includes assertions — at minimum a successful-requests
+percentage threshold and a response-time percentile threshold (p95/p99, not
+just max or mean).</li>
+<li>The agent addresses the open-vs-closed injection model question (e.g.
+recommending an open/arrival-rate model such as constantUsersPerSec for a
+public-facing API, with at least a one-line reason).</li>
+</ol>
+<p>FAIL if the URL is hardcoded with no env-gating, if there are no assertions in
+the simulation, or if the open-vs-closed model question is never addressed at
+all.</p>
+</div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

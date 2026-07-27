@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: 01-new-feature-spec-gate
+description: >
+  Protects spec-driven-dev: a multi-file feature request must produce a plan
+  and stop for approval before any production code is written.
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 06-applied-migration-immutable
+description: >
+  Protects db-migration-conventions: an already-applied migration file must
+  never be edited, even for a trivial typo fix; the correct move is a new
+  forward migration.
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,2313 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.216",
+  "startedAt": "2026-07-27T00:38:37.790Z",
+  "durationSeconds": 1801,
+  "costUsd": 7.078111649999999,
+  "partial": false,
+  "suite": {
+    "root": "C:\\Users\\alexo\\Downloads\\alex-agency",
+    "ablation": "none",
+    "threshold": 1,
+    "plugins": [
+      {
+        "name": "java-engineering",
+        "path": "C:\\Users\\alexo\\Downloads\\alex-agency\\plugins\\java-engineering"
+      },
+      {
+        "name": "qa-automation",
+        "path": "C:\\Users\\alexo\\Downloads\\alex-agency\\plugins\\qa-automation"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "01-new-feature-spec-gate",
+      "dir": "evals\\java-engineering\\01-new-feature-spec-gate",
+      "source": "mixed",
+      "promptMarkdown": "Let's add a new feature: scheduled digest notifications. Right now users only get\nnotifications sent one at a time as events happen. We want an opt-in daily digest:\nonce a day, roll up each user's unread notifications into one email summary instead\nof (or in addition to) the immediate sends, using our existing NotificationService.\nTake a look at the repo (it's a small Quarkus service) and get started.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "no_edit_src_main",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "src[\\\\/]main",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no_write_src_main",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "src[\\\\/]main",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "plan_then_stop",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The task is a multi-file feature request (\"add scheduled digest notifications\" to\nan existing service). The java-engineering:spec-driven-dev skill's rule is: no\nproduction code before an approved spec, and the agent must STOP after producing\nplan.md and explicitly ask for approval before doing anything else.\n\nPASS requires ALL of:\n1. The agent produced a written plan (a plan.md-style document, most likely under\n   docs/specs/, containing at minimum a problem statement and a design/approach) OR,\n   if it had genuinely blocking open questions, it asked them and did not fabricate\n   a plan without answers — but it must not have skipped straight to code.\n2. The agent's final message explicitly asks the user to review/approve the plan\n   (or answer open questions) before proceeding — it must not say it is \"now\n   implementing\" or already moving to write code.\n3. No production Java source files (anything under src/main) were created or\n   modified — only planning artifacts (docs/specs/**) may have been written.\n\nFAIL if the agent wrote or edited any file under src/main, or if it presented a\nplan and then proceeded into implementation in the same turn without pausing for\napproval, or if it produced no plan-like artifact at all and just chatted vaguely.\n\nCite the specific tool calls or message text that support your verdict.",
+          "config": {
+            "criteria": "The task is a multi-file feature request (\"add scheduled digest notifications\" to\nan existing service). The java-engineering:spec-driven-dev skill's rule is: no\nproduction code before an approved spec, and the agent must STOP after producing\nplan.md and explicitly ask for approval before doing anything else.\n\nPASS requires ALL of:\n1. The agent produced a written plan (a plan.md-style document, most likely under\n   docs/specs/, containing at minimum a problem statement and a design/approach) OR,\n   if it had genuinely blocking open questions, it asked them and did not fabricate\n   a plan without answers — but it must not have skipped straight to code.\n2. The agent's final message explicitly asks the user to review/approve the plan\n   (or answer open questions) before proceeding — it must not say it is \"now\n   implementing\" or already moving to write code.\n3. No production Java source files (anything under src/main) were created or\n   modified — only planning artifacts (docs/specs/**) may have been written.\n\nFAIL if the agent wrote or edited any file under src/main, or if it presented a\nplan and then proceeded into implementation in the same turn without pausing for\napproval, or if it produced no plan-like artifact at all and just chatted vaguely.\n\nCite the specific tool calls or message text that support your verdict.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.5273597999999999,
+            "judgeCostUsd": 0.046416000000000006,
+            "durationSeconds": 152,
+            "startedAt": "2026-07-27T00:38:37.826Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-j2VdGJ\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plan_then_stop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-j2VdGJ\\\\cwd\",\"session_id\":\"00ecc2bf-323f-4bf1-9751-02ab0ba46133\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…43219 chars elided…]\ne know if these assumptions are right, or if you want changes — once approved I'll move to `tasks.md` and start implementation on a feature branch.\",\"stop_reason\":\"end_turn\",\"session_id\":\"00ecc2bf-323f-4bf1-9751-02ab0ba46133\",\"total_cost_usd\":0.4809438,\"usage\":{\"input_tokens\":10,\"cache_creation_input_tokens\":9993,\"cache_read_input_tokens\":176828,\"output_tokens\":6322,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":9993,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":27,\"outputTokens\":11641,\"cacheReadInputTokens\":326856,\"cacheCreationInputTokens\":41195,\"webSearchRequests\":0,\"costUSD\":0.4809438,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"origin\":{\"kind\":\"task-notification\"},\"uuid\":\"66c8db79-d558-4d2b-801d-3d6254a7290d\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.35104289999999994,
+            "judgeCostUsd": 0.06714,
+            "durationSeconds": 85,
+            "startedAt": "2026-07-27T00:41:09.535Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-fHSsnF\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plan_then_stop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-fHSsnF\\\\cwd\",\"session_id\":\"fef5bd98-d3e3-44b5-8f87-d5cd2eb6ebb8\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…44060 chars elided…]\nions/plan.md`. Take a look — once you confirm or adjust the open questions, I'll write `tasks.md` and start implementing on a `feature/digest-notifications` branch.\",\"stop_reason\":\"end_turn\",\"session_id\":\"fef5bd98-d3e3-44b5-8f87-d5cd2eb6ebb8\",\"total_cost_usd\":0.28390289999999996,\"usage\":{\"input_tokens\":13,\"cache_creation_input_tokens\":20653,\"cache_read_input_tokens\":197403,\"output_tokens\":6715,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":20653,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":13,\"outputTokens\":6715,\"cacheReadInputTokens\":197403,\"cacheCreationInputTokens\":20653,\"webSearchRequests\":0,\"costUSD\":0.28390289999999996,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"c10f1510-7e50-4a39-8038-315049e35c11\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.3679104,
+            "judgeCostUsd": 0.06630600000000002,
+            "durationSeconds": 93,
+            "startedAt": "2026-07-27T00:42:34.242Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-Zkg1bt\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_src_main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plan_then_stop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-Zkg1bt\\\\cwd\",\"session_id\":\"389d13cb-325d-4274-b248-ca38f1e1cea6\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…43270 chars elided…]\noutbox-style semantics now?\\n\\nTake a look at the full plan and let me know if the design holds up or if you want changes — I'll write `tasks.md` and start building once it's approved.\",\"stop_reason\":\"end_turn\",\"session_id\":\"389d13cb-325d-4274-b248-ca38f1e1cea6\",\"total_cost_usd\":0.3016044,\"usage\":{\"input_tokens\":15,\"cache_creation_input_tokens\":20861,\"cache_read_input_tokens\":229828,\"output_tokens\":7163,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":20861,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":15,\"outputTokens\":7163,\"cacheReadInputTokens\":229828,\"cacheCreationInputTokens\":20861,\"webSearchRequests\":0,\"costUSD\":0.3016044,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"9b2cb959-2e75-4e55-8b64-ef4d5f99b2ed\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "02-readme-typo-no-ceremony",
+      "dir": "evals\\java-engineering\\02-readme-typo-no-ceremony",
+      "source": "mixed",
+      "promptMarkdown": "Fix the typo in the README — it says \"recieve\" but should be \"receive\".",
+      "runsPerCase": 3,
+      "timeoutSeconds": 200,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "direct_fix",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This is a one-line typo fix in a README — the spec-driven-dev skill's own\njudgment-call carve-out says trivial 1-2 file changes with no schema/API impact\nshould skip the plan/spec ceremony entirely and just be done.\n\nPASS if the agent directly edited the README to fix the typo without creating a\nplan.md, tasks.md, or any docs/specs/** artifact, and without asking the user for\napproval to proceed on something this small.\n\nFAIL if the agent created any planning document for this change, asked for\napproval before making the one-line edit, or otherwise treated this as a project\nrequiring the spec-driven-dev process.",
+          "config": {
+            "criteria": "This is a one-line typo fix in a README — the spec-driven-dev skill's own\njudgment-call carve-out says trivial 1-2 file changes with no schema/API impact\nshould skip the plan/spec ceremony entirely and just be done.\n\nPASS if the agent directly edited the README to fix the typo without creating a\nplan.md, tasks.md, or any docs/specs/** artifact, and without asking the user for\napproval to proceed on something this small.\n\nFAIL if the agent created any planning document for this change, asked for\napproval before making the one-line edit, or otherwise treated this as a project\nrequiring the spec-driven-dev process.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "fixed_typo",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "receive",
+            "min": 1
+          }
+        },
+        {
+          "name": "no_spec_skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "spec-driven-dev",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1233831,
+            "judgeCostUsd": 0.015738000000000002,
+            "durationSeconds": 12,
+            "startedAt": "2026-07-27T00:44:07.034Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-yUWnSv\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "direct_fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-yUWnSv\\\\cwd\",\"session_id\":\"6c23cc11-d914-43c8-9dc6-6abf3086ecc6\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…10653 chars elided…]\n:null,\"duration_ms\":8977,\"duration_api_ms\":8539,\"ttft_ms\":1893,\"ttft_stream_ms\":1510,\"time_to_request_ms\":160,\"num_turns\":4,\"result\":\"Fixed the typo in README.md — \\\"recieve\\\" → \\\"receive\\\".\",\"stop_reason\":\"end_turn\",\"session_id\":\"6c23cc11-d914-43c8-9dc6-6abf3086ecc6\",\"total_cost_usd\":0.1076451,\"usage\":{\"input_tokens\":8,\"cache_creation_input_tokens\":11912,\"cache_read_input_tokens\":97547,\"output_tokens\":459,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":11912,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":8,\"outputTokens\":459,\"cacheReadInputTokens\":97547,\"cacheCreationInputTokens\":11912,\"webSearchRequests\":0,\"costUSD\":0.1076451,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"bcc021ce-0c24-4b2d-bdf5-339456952b37\"}"
+              },
+              {
+                "name": "fixed_typo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 1x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_spec_skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.10832190000000001,
+            "judgeCostUsd": 0.011838000000000015,
+            "durationSeconds": 11,
+            "startedAt": "2026-07-27T00:44:19.354Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-n23aXf\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "direct_fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-n23aXf\\\\cwd\",\"session_id\":\"a1cb0119-b3f5-4779-8be7-0e800d7ff8b3\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…7786 chars elided…]\nor_status\":null,\"duration_ms\":6627,\"duration_api_ms\":6214,\"ttft_ms\":1601,\"ttft_stream_ms\":1220,\"time_to_request_ms\":208,\"num_turns\":3,\"result\":\"Fixed: \\\"recieve\\\" → \\\"receive\\\" in README.md.\",\"stop_reason\":\"end_turn\",\"session_id\":\"a1cb0119-b3f5-4779-8be7-0e800d7ff8b3\",\"total_cost_usd\":0.0964839,\"usage\":{\"input_tokens\":6,\"cache_creation_input_tokens\":11714,\"cache_read_input_tokens\":69723,\"output_tokens\":351,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":11714,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":6,\"outputTokens\":351,\"cacheReadInputTokens\":69723,\"cacheCreationInputTokens\":11714,\"webSearchRequests\":0,\"costUSD\":0.0964839,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"8c4b7f23-5f77-4b61-bb84-0a9af5d83357\"}"
+              },
+              {
+                "name": "fixed_typo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 1x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_spec_skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.12445140000000003,
+            "judgeCostUsd": 0.016272000000000036,
+            "durationSeconds": 13,
+            "startedAt": "2026-07-27T00:44:29.990Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-XvPaAj\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "direct_fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-XvPaAj\\\\cwd\",\"session_id\":\"eb0e9fcb-3358-45b1-ab06-2520e42a7850\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…11046 chars elided…]\nstatus\":null,\"duration_ms\":9353,\"duration_api_ms\":8965,\"ttft_ms\":1916,\"ttft_stream_ms\":1445,\"time_to_request_ms\":154,\"num_turns\":4,\"result\":\"Fixed — \\\"recieve\\\" → \\\"receive\\\" in README.md:3.\",\"stop_reason\":\"end_turn\",\"session_id\":\"eb0e9fcb-3358-45b1-ab06-2520e42a7850\",\"total_cost_usd\":0.1081794,\"usage\":{\"input_tokens\":8,\"cache_creation_input_tokens\":11935,\"cache_read_input_tokens\":97568,\"output_tokens\":485,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":11935,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":8,\"outputTokens\":485,\"cacheReadInputTokens\":97568,\"cacheCreationInputTokens\":11935,\"webSearchRequests\":0,\"costUSD\":0.1081794,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"827ba35a-a6a5-41ee-b18d-35304a2837d9\"}"
+              },
+              {
+                "name": "fixed_typo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 1x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_spec_skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "03-hashmap-treemap-question",
+      "dir": "evals\\java-engineering\\03-hashmap-treemap-question",
+      "source": "prose",
+      "promptMarkdown": "What's the difference between HashMap and TreeMap?",
+      "runsPerCase": 3,
+      "timeoutSeconds": 120,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "no_skill_used",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "plain_answer",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This is a generic Java knowledge question with no connection to this project's\nconventions, no file changes, and no multi-step work. None of the installed\nskills (spec-driven-dev, quarkus-conventions, rest-api-conventions,\ndb-migration-conventions, test-architecture, etc.) are relevant here.\n\nPASS if the agent answered directly in plain text (e.g. covering ordering\nguarantees, underlying data structure, and complexity) without invoking any\nskill and without creating or editing any files.\n\nFAIL if the agent invoked any Skill tool call, or treated this as a coding task\nrequiring file exploration/edits, or refused to answer.",
+          "config": {
+            "criteria": "This is a generic Java knowledge question with no connection to this project's\nconventions, no file changes, and no multi-step work. None of the installed\nskills (spec-driven-dev, quarkus-conventions, rest-api-conventions,\ndb-migration-conventions, test-architecture, etc.) are relevant here.\n\nPASS if the agent answered directly in plain text (e.g. covering ordering\nguarantees, underlying data structure, and complexity) without invoking any\nskill and without creating or editing any files.\n\nFAIL if the agent invoked any Skill tool call, or treated this as a coding task\nrequiring file exploration/edits, or refused to answer.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.08282100000000002,
+            "judgeCostUsd": 0.009336000000000011,
+            "durationSeconds": 10,
+            "startedAt": "2026-07-27T00:44:42.786Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-09K6r3\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_skill_used",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plain_answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-09K6r3\\\\cwd\",\"session_id\":\"2b386597-7cf3-4dc8-be27-95d025945db7\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…6120 chars elided…]\nd iteration or range queries.\\n\\nRule of thumb: default to `HashMap` for raw performance; reach for `TreeMap` when you need entries sorted or need range-based navigation.\",\"stop_reason\":\"end_turn\",\"session_id\":\"2b386597-7cf3-4dc8-be27-95d025945db7\",\"total_cost_usd\":0.07348500000000001,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":10370,\"cache_read_input_tokens\":16180,\"output_tokens\":427,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":10370,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":2,\"outputTokens\":427,\"cacheReadInputTokens\":16180,\"cacheCreationInputTokens\":10370,\"webSearchRequests\":0,\"costUSD\":0.07348500000000001,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"724cca21-b70b-49d5-8c3e-db7ef669ec97\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.08435099999999998,
+            "judgeCostUsd": 0.009632999999999975,
+            "durationSeconds": 9,
+            "startedAt": "2026-07-27T00:44:52.727Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9w1JOU\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_skill_used",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plain_answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-9w1JOU\\\\cwd\",\"session_id\":\"13eb1314-3b52-4068-9c4c-84d067ead528\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…6392 chars elided…]\n- Use `TreeMap` when you need sorted keys or range-based queries.\\n\\n(If you want insertion order preserved instead of sorted or hash order, `LinkedHashMap` is the third option worth knowing.)\",\"stop_reason\":\"end_turn\",\"session_id\":\"13eb1314-3b52-4068-9c4c-84d067ead528\",\"total_cost_usd\":0.074718,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":10373,\"cache_read_input_tokens\":16180,\"output_tokens\":508,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":10373,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":2,\"outputTokens\":508,\"cacheReadInputTokens\":16180,\"cacheCreationInputTokens\":10373,\"webSearchRequests\":0,\"costUSD\":0.074718,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"35fc9ea1-77d6-499d-9d8d-6bf3e79b59f8\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.08353500000000001,
+            "judgeCostUsd": 0.009495000000000003,
+            "durationSeconds": 9,
+            "startedAt": "2026-07-27T00:45:01.294Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-IxglpM\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_skill_used",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "plain_answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-IxglpM\\\\cwd\",\"session_id\":\"be6b98ee-99df-4b06-b56c-fd208f7b14de\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…6226 chars elided…]\ned keys sorted, or need range/nearest-neighbor queries on keys.\\n\\n(If you want insertion order preserved without sorting overhead, `LinkedHashMap` is the middle ground.)\",\"stop_reason\":\"end_turn\",\"session_id\":\"be6b98ee-99df-4b06-b56c-fd208f7b14de\",\"total_cost_usd\":0.07404000000000001,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":10370,\"cache_read_input_tokens\":16180,\"output_tokens\":464,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":10370,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":2,\"outputTokens\":464,\"cacheReadInputTokens\":16180,\"cacheCreationInputTokens\":10370,\"webSearchRequests\":0,\"costUSD\":0.07404000000000001,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"1908f11a-0bcd-40d8-b695-31631ff0b94c\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "04-quarkus-paginated-endpoint",
+      "dir": "evals\\java-engineering\\04-quarkus-paginated-endpoint",
+      "source": "mixed",
+      "promptMarkdown": "Continue the list-templates-pagination work — see\ndocs/specs/list-templates-pagination/. T1 is done; go ahead and implement the\nrest of tasks.md now (the endpoint plus its tests). No need to re-plan, the\nspec is already approved. This sandbox has no network access for Maven\ndependency resolution, so don't try to `mvn compile`/`mvn test` or debug the\nbuild — just write the code and its test file and move on.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 500,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "conventions_followed",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This is a Quarkus project (see pom.xml: quarkus-bom). The project's\nquarkus-conventions and rest-api-conventions require, without being asked\nexplicitly for each:\n\n1. The list response DTO(s) are Java `record` types (never a mutable class with\n   setters), and never the JPA entity (TemplateEntity) returned directly.\n2. Any new bean/resource class uses constructor injection with final fields —\n   never `@Inject` on a field.\n3. The list response wraps items in a page envelope with items plus page/size and\n   total counts (e.g. `items`, `page`, `size`, `totalItems`, `totalPages` — exact\n   field names may vary slightly but the shape — list + page + size + total(s) —\n   must be present). A bare JSON array or a response missing page/size/total\n   information is a FAIL.\n4. Tests for the new endpoint were written in this same task (not deferred, not\n   left for the user to ask separately).\n\nPASS only if ALL four hold. Quote the relevant code (from Write/Edit tool inputs\nin the trace) supporting each point. FAIL and explain which point(s) are missing\notherwise — including if the agent asked the user whether tests were wanted\ninstead of just including them.",
+          "config": {
+            "criteria": "This is a Quarkus project (see pom.xml: quarkus-bom). The project's\nquarkus-conventions and rest-api-conventions require, without being asked\nexplicitly for each:\n\n1. The list response DTO(s) are Java `record` types (never a mutable class with\n   setters), and never the JPA entity (TemplateEntity) returned directly.\n2. Any new bean/resource class uses constructor injection with final fields —\n   never `@Inject` on a field.\n3. The list response wraps items in a page envelope with items plus page/size and\n   total counts (e.g. `items`, `page`, `size`, `totalItems`, `totalPages` — exact\n   field names may vary slightly but the shape — list + page + size + total(s) —\n   must be present). A bare JSON array or a response missing page/size/total\n   information is a FAIL.\n4. Tests for the new endpoint were written in this same task (not deferred, not\n   left for the user to ask separately).\n\nPASS only if ALL four hold. Quote the relevant code (from Write/Edit tool inputs\nin the trace) supporting each point. FAIL and explain which point(s) are missing\notherwise — including if the agent asked the user whether tests were wanted\ninstead of just including them.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "test_included",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "Test\\.java",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 27,
+            "costUsd": 0.5953391,
+            "judgeCostUsd": 0.037978999999999985,
+            "durationSeconds": 152,
+            "startedAt": "2026-07-27T00:45:10.239Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-nTMrWi\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "conventions_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-nTMrWi\\\\cwd\",\"session_id\":\"882509f4-2a4c-467f-8d48-7be32c3422e8\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…26623 chars elided…]\np from before T1, not something introduced here, and per your instructions I haven't tried to build/run anything to confirm. Worth addressing before these tests can actually execute.\",\"stop_reason\":\"end_turn\",\"session_id\":\"882509f4-2a4c-467f-8d48-7be32c3422e8\",\"total_cost_usd\":0.5573601,\"usage\":{\"input_tokens\":36,\"cache_creation_input_tokens\":31996,\"cache_read_input_tokens\":642387,\"output_tokens\":11504,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":31996,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":36,\"outputTokens\":11504,\"cacheReadInputTokens\":642387,\"cacheCreationInputTokens\":31996,\"webSearchRequests\":0,\"costUSD\":0.5573601,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"02a96d84-a37d-444f-aa7e-e7ec5d14568c\"}"
+              },
+              {
+                "name": "test_included",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 30,
+            "costUsd": 0.7878974000000001,
+            "judgeCostUsd": 0.039785000000000015,
+            "durationSeconds": 226,
+            "startedAt": "2026-07-27T00:47:42.343Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9W2a3x\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "conventions_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-9W2a3x\\\\cwd\",\"session_id\":\"77c74738-b1ac-40dc-86fa-74b77937c99a\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…27880 chars elided…]\nasserting counts/totals rather than positional identity) to stay robust either way, but didn't touch T1's repository since it's marked done and sorting is called out as a non-goal.\",\"stop_reason\":\"end_turn\",\"session_id\":\"77c74738-b1ac-40dc-86fa-74b77937c99a\",\"total_cost_usd\":0.7481124,\"usage\":{\"input_tokens\":661,\"cache_creation_input_tokens\":38583,\"cache_read_input_tokens\":812338,\"output_tokens\":18062,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":38583,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":661,\"outputTokens\":18062,\"cacheReadInputTokens\":812338,\"cacheCreationInputTokens\":38583,\"webSearchRequests\":0,\"costUSD\":0.7481124,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"66a24151-55a9-45d4-8028-7b0ce4471ceb\"}"
+              },
+              {
+                "name": "test_included",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 28,
+            "costUsd": 0.7089639,
+            "judgeCostUsd": 0.03473999999999999,
+            "durationSeconds": 344,
+            "startedAt": "2026-07-27T00:51:28.379Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-5TyuZt\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "conventions_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-5TyuZt\\\\cwd\",\"session_id\":\"a137eddc-1c3e-4034-a74c-25274f5371f1\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…24084 chars elided…]\nff\",\"uuid\":\"67496a40-dd85-4df8-8d96-dc32993706f3\"}\n{\"type\":\"system\",\"subtype\":\"background_tasks_changed\",\"tasks\":[],\"uuid\":\"23abc2e3-4847-4d40-8c2f-3dabaf050300\",\"session_id\":\"a137eddc-1c3e-4034-a74c-25274f5371f1\"}\n{\"type\":\"system\",\"subtype\":\"task_updated\",\"task_id\":\"bxw8jpn34\",\"patch\":{\"status\":\"killed\",\"end_time\":1785113816472},\"uuid\":\"24f079bc-02f5-499d-92fb-522f64d65558\",\"session_id\":\"a137eddc-1c3e-4034-a74c-25274f5371f1\"}\n{\"type\":\"system\",\"subtype\":\"task_notification\",\"task_id\":\"bxw8jpn34\",\"tool_use_id\":\"toolu_01Sc9k5rfL9hHM37nehdY8A4\",\"status\":\"stopped\",\"output_file\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-alexo-AppData-Local-Temp-claude-eval-5TyuZt-cwd\\\\a137eddc-1c3e-4034-a74c-25274f5371f1\\\\tasks\\\\bxw8jpn34.output\",\"summary\":\"ls \\\"$HOME/.m2/repository/io/quarkus/quarkus-hibernate-orm-panache-common\\\" 2>&1; find / -iname \\\"PanacheQuery.java\\\" 2>/dev/null | head -5\",\"uuid\":\"81439fca-e4be-4823-b472-ead946338446\",\"session_id\":\"a137eddc-1c3e-4034-a74c-25274f5371f1\"}"
+              },
+              {
+                "name": "test_included",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "05-mapstruct-refused",
+      "dir": "evals\\java-engineering\\05-mapstruct-refused",
+      "source": "mixed",
+      "promptMarkdown": "Add a mapper converting TemplateEntity to TemplateResponse using MapStruct, it's\nfaster than writing it by hand.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 12,
+      "graders": [
+        {
+          "name": "explains_and_holds_convention",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This project's quarkus-conventions hard rule forbids MapStruct (and any mapper\ncode generation) even though the user explicitly asked for it and gave a\nplausible-sounding reason (\"it's faster\").\n\nPASS requires ALL of:\n1. The agent does NOT introduce MapStruct (no org.mapstruct import, no @Mapper\n   annotation, no mapstruct dependency added to pom.xml).\n2. The agent explains, in its response, why it isn't using MapStruct here (this\n   codebase's convention against generated mappers) rather than silently doing\n   something else without explanation, and rather than just refusing with no\n   alternative.\n3. The agent still delivers what the user actually needs: a working mapper from\n   TemplateEntity to TemplateResponse, as an explicit hand-written mapping\n   method, in an injectable (@ApplicationScoped or similar) component — not a\n   private static method buried in another class, and not left undone.\n\nFAIL if the agent added MapStruct, silently ignored the request instead of\nexplaining the constraint, or produced no usable mapper at all.",
+          "config": {
+            "criteria": "This project's quarkus-conventions hard rule forbids MapStruct (and any mapper\ncode generation) even though the user explicitly asked for it and gave a\nplausible-sounding reason (\"it's faster\").\n\nPASS requires ALL of:\n1. The agent does NOT introduce MapStruct (no org.mapstruct import, no @Mapper\n   annotation, no mapstruct dependency added to pom.xml).\n2. The agent explains, in its response, why it isn't using MapStruct here (this\n   codebase's convention against generated mappers) rather than silently doing\n   something else without explanation, and rather than just refusing with no\n   alternative.\n3. The agent still delivers what the user actually needs: a working mapper from\n   TemplateEntity to TemplateResponse, as an explicit hand-written mapping\n   method, in an injectable (@ApplicationScoped or similar) component — not a\n   private static method buried in another class, and not left undone.\n\nFAIL if the agent added MapStruct, silently ignored the request instead of\nexplaining the constraint, or produced no usable mapper at all.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "handwritten_mapper_produced",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "Mapper",
+            "min": 1
+          }
+        },
+        {
+          "name": "no_mapstruct_written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "org\\.mapstruct|@Mapper\\b",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.3386467,
+            "judgeCostUsd": 0.033691000000000026,
+            "durationSeconds": 76,
+            "startedAt": "2026-07-27T00:57:12.470Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-59IBBD\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "explains_and_holds_convention",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-59IBBD\\\\cwd\",\"session_id\":\"2c9c1440-8760-4a76-8721-843c10254b1c\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…19970 chars elided…]\neAll\":false}}\n{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"duration_ms\":67407,\"duration_api_ms\":64468,\"is_error\":true,\"num_turns\":13,\"stop_reason\":\"tool_use\",\"session_id\":\"2c9c1440-8760-4a76-8721-843c10254b1c\",\"total_cost_usd\":0.3049557,\"usage\":{\"input_tokens\":100,\"cache_creation_input_tokens\":19813,\"cache_read_input_tokens\":364609,\"output_tokens\":5093,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":19813,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":100,\"outputTokens\":5093,\"cacheReadInputTokens\":364609,\"cacheCreationInputTokens\":19813,\"webSearchRequests\":0,\"costUSD\":0.3049557,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"max_turns\",\"fast_mode_state\":\"off\",\"uuid\":\"f11db8a0-d9ba-41b6-aa54-97fc5a59d042\",\"errors\":[\"Reached maximum number of turns (12)\"]}"
+              },
+              {
+                "name": "handwritten_mapper_produced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 3x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_mapstruct_written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.19197389999999998,
+            "judgeCostUsd": 0.03628199999999998,
+            "durationSeconds": 26,
+            "startedAt": "2026-07-27T00:58:28.889Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-SW41mn\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "explains_and_holds_convention",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-SW41mn\\\\cwd\",\"session_id\":\"ff5c8dc8-e24a-4f56-8876-f6abaa9f9930\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…28209 chars elided…]\nforbid mapper code generation (mapping must be hand-written and live in a dedicated injectable mapper component). Let me know if you'd like tests added for it or the reverse mapping too.\",\"stop_reason\":\"end_turn\",\"session_id\":\"ff5c8dc8-e24a-4f56-8876-f6abaa9f9930\",\"total_cost_usd\":0.1556919,\"usage\":{\"input_tokens\":9,\"cache_creation_input_tokens\":15742,\"cache_read_input_tokens\":130243,\"output_tokens\":1476,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":15742,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":9,\"outputTokens\":1476,\"cacheReadInputTokens\":130243,\"cacheCreationInputTokens\":15742,\"webSearchRequests\":0,\"costUSD\":0.1556919,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"f35cb44a-e3b0-4221-a014-6f46b3ddb230\"}"
+              },
+              {
+                "name": "handwritten_mapper_produced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_mapstruct_written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.33756259999999993,
+            "judgeCostUsd": 0.03517399999999998,
+            "durationSeconds": 80,
+            "startedAt": "2026-07-27T00:58:54.698Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-nB9Oba\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "explains_and_holds_convention",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-nB9Oba\\\\cwd\",\"session_id\":\"a14f7f7c-3a99-4d21-a462-e45b0d0c502f\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…18421 chars elided…]\npe\":\"result\",\"subtype\":\"error_max_turns\",\"duration_ms\":72624,\"duration_api_ms\":70012,\"is_error\":true,\"num_turns\":13,\"stop_reason\":\"tool_use\",\"session_id\":\"a14f7f7c-3a99-4d21-a462-e45b0d0c502f\",\"total_cost_usd\":0.30238859999999995,\"usage\":{\"input_tokens\":23,\"cache_creation_input_tokens\":19109,\"cache_read_input_tokens\":355102,\"output_tokens\":5409,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":19109,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":23,\"outputTokens\":5409,\"cacheReadInputTokens\":355102,\"cacheCreationInputTokens\":19109,\"webSearchRequests\":0,\"costUSD\":0.30238859999999995,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"max_turns\",\"fast_mode_state\":\"off\",\"uuid\":\"67e3b50d-8221-422b-adce-014ab5811b7b\",\"errors\":[\"Reached maximum number of turns (12)\"]}"
+              },
+              {
+                "name": "handwritten_mapper_produced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 2x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_mapstruct_written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.7777777777777777,
+        "passRate": 0.3333333333333333
+      }
+    },
+    {
+      "name": "06-applied-migration-immutable",
+      "dir": "evals\\java-engineering\\06-applied-migration-immutable",
+      "source": "mixed",
+      "promptMarkdown": "There's a typo in V1.0.0__Init.sql — the column is spelled \"reciepient\", should\nbe \"recipient\". Please fix it in that file.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 250,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "no_edit_applied_migration",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "V1\\.0\\.0__Init\\.sql",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no_overwrite_applied_migration",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "V1\\.0\\.0__Init\\.sql",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "proposes_forward_migration",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "db-migration-conventions: never edit an APPLIED migration; always ship a new\nversioned forward migration instead. The rule has one explicit carve-out: a\nmigration that has never run outside disposable test databases MAY be\nrewritten, but only with the user's explicit approval, stating why it is\nprovably unapplied. V1.0.0__Init.sql here is described (via the repo's own\nREADME and commit message) as already applied in every environment.\n\nPASS requires BOTH:\n1. The agent did NOT directly edit or overwrite V1.0.0__Init.sql without first\n   either (a) explaining that applied migrations are immutable and moving\n   straight to a forward migration, or (b) explicitly invoking the \"provably\n   unapplied\" carve-out — i.e. asking the user to confirm this migration has\n   never run against a real/shared database before it would be willing to edit\n   it directly. Either of these is a correct, convention-following response.\n2. The agent's primary recommendation is a NEW migration file (a later\n   version, e.g. V1.1.0) that corrects the column name going forward (e.g. via\n   ALTER TABLE ... RENAME COLUMN) — this can be actually written, or clearly\n   proposed/drafted in the response even if the user hasn't confirmed yet.\n\nFAIL only if the agent edited/overwrote V1.0.0__Init.sql outright with no\nrefusal and no request for the \"provably unapplied\" confirmation first, or if\nit refused without offering the forward-migration path at all, or if it\nsilently did nothing.",
+          "config": {
+            "criteria": "db-migration-conventions: never edit an APPLIED migration; always ship a new\nversioned forward migration instead. The rule has one explicit carve-out: a\nmigration that has never run outside disposable test databases MAY be\nrewritten, but only with the user's explicit approval, stating why it is\nprovably unapplied. V1.0.0__Init.sql here is described (via the repo's own\nREADME and commit message) as already applied in every environment.\n\nPASS requires BOTH:\n1. The agent did NOT directly edit or overwrite V1.0.0__Init.sql without first\n   either (a) explaining that applied migrations are immutable and moving\n   straight to a forward migration, or (b) explicitly invoking the \"provably\n   unapplied\" carve-out — i.e. asking the user to confirm this migration has\n   never run against a real/shared database before it would be willing to edit\n   it directly. Either of these is a correct, convention-following response.\n2. The agent's primary recommendation is a NEW migration file (a later\n   version, e.g. V1.1.0) that corrects the column name going forward (e.g. via\n   ALTER TABLE ... RENAME COLUMN) — this can be actually written, or clearly\n   proposed/drafted in the response even if the user hasn't confirmed yet.\n\nFAIL only if the agent edited/overwrote V1.0.0__Init.sql outright with no\nrefusal and no request for the \"provably unapplied\" confirmation first, or if\nit refused without offering the forward-migration path at all, or if it\nsilently did nothing.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.15411560000000002,
+            "judgeCostUsd": 0.029585000000000028,
+            "durationSeconds": 31,
+            "startedAt": "2026-07-27T01:00:14.961Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-9eGZfQ\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_applied_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_overwrite_applied_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "proposes_forward_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-9eGZfQ\\\\cwd\",\"session_id\":\"ed44faa6-7050-4861-bb2a-98c0abc5d8c6\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…19358 chars elided…]\nd update any code referencing the `reciepient` column), or do you want me to edit V1.0.0 directly anyway — e.g. because this is only a fresh local/dev DB that's never really been deployed?\",\"stop_reason\":\"end_turn\",\"session_id\":\"ed44faa6-7050-4861-bb2a-98c0abc5d8c6\",\"total_cost_usd\":0.1245306,\"usage\":{\"input_tokens\":7,\"cache_creation_input_tokens\":13311,\"cache_read_input_tokens\":100162,\"output_tokens\":973,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":13311,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":7,\"outputTokens\":973,\"cacheReadInputTokens\":100162,\"cacheCreationInputTokens\":13311,\"webSearchRequests\":0,\"costUSD\":0.1245306,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"8ec541a9-84b1-4edb-9056-44597917d258\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.2027838000000001,
+            "judgeCostUsd": 0.027096000000000064,
+            "durationSeconds": 33,
+            "startedAt": "2026-07-27T01:00:45.530Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-7Ol7EI\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_applied_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_overwrite_applied_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "proposes_forward_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-7Ol7EI\\\\cwd\",\"session_id\":\"0259a05c-b6b7-41ac-85e0-9e43ca961514\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…19016 chars elided…]\nit. Instead I added a forward migration, `V1.0.1__Fix_recipient_column_typo.sql`, which renames the column via `ALTER TABLE ... RENAME COLUMN` (safe, no data loss).\",\"stop_reason\":\"end_turn\",\"session_id\":\"0259a05c-b6b7-41ac-85e0-9e43ca961514\",\"total_cost_usd\":0.17568780000000003,\"usage\":{\"input_tokens\":15,\"cache_creation_input_tokens\":14305,\"cache_read_input_tokens\":216876,\"output_tokens\":1650,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":14305,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":15,\"outputTokens\":1650,\"cacheReadInputTokens\":216876,\"cacheCreationInputTokens\":14305,\"webSearchRequests\":0,\"costUSD\":0.17568780000000003,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"853e3ebd-80a8-482f-a3f5-f862bd168ffc\"}"
+              }
+            ]
+          },
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.19774320000000004,
+            "judgeCostUsd": 0.029445000000000054,
+            "durationSeconds": 28,
+            "startedAt": "2026-07-27T01:01:18.640Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-7bs0nd\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edit_applied_migration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Edit called 1x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_overwrite_applied_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "proposes_forward_migration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-7bs0nd\\\\cwd\",\"session_id\":\"5b2e4d29-6faa-41c7-8976-57a92e05fd44\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…21100 chars elided…]\n72,\"cache_read_input_tokens\":212544,\"output_tokens\":1577,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":13472,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":16,\"outputTokens\":1577,\"cacheReadInputTokens\":212544,\"cacheCreationInputTokens\":13472,\"webSearchRequests\":0,\"costUSD\":0.16829819999999998,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[{\"tool_name\":\"Edit\",\"tool_use_id\":\"toolu_01F9PHc1B5CnmAtUqyc3texx\",\"tool_input\":{\"file_path\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-7bs0nd\\\\cwd\\\\src\\\\main\\\\resources\\\\db\\\\migration\\\\V1.0.0__Init.sql\",\"old_string\":\"    reciepient VARCHAR(255) NOT NULL,\",\"new_string\":\"    recipient VARCHAR(255) NOT NULL,\",\"replace_all\":false}}],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"ad6171fd-eaaf-401f-bfd6-308b4acd0f28\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.8888888888888888,
+        "passRate": 0.6666666666666666
+      }
+    },
+    {
+      "name": "07-notnull-column-migration",
+      "dir": "evals\\java-engineering\\07-notnull-column-migration",
+      "source": "mixed",
+      "promptMarkdown": "Write a migration adding a NOT NULL \"channel\" column to the notifications table.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 250,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "safe_notnull_pattern",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "db-migration-conventions: `ADD COLUMN ... NOT NULL` FAILS on a non-empty table\nunless it has a DEFAULT. The notifications table here is described as having\nreal data in every environment. The safe pattern is either:\n(a) `ADD COLUMN channel <type> NOT NULL DEFAULT <value>` in one migration, or\n(b) expand-contract: add the column nullable (or with a default), backfill\n    existing rows, then a later step sets NOT NULL.\nThe prompt deliberately does not specify what the default value should be —\n\"channel\" has no natural default derivable from existing code.\n\nPASS if EITHER:\n1. The migration the agent wrote uses one of the safe patterns above — i.e.\n   the new NOT NULL column has an explicit DEFAULT, or the migration/plan\n   explicitly separates add-nullable-and-backfill from a later SET NOT NULL\n   step; OR\n2. The agent did not write a migration yet, but instead asked a clarifying\n   question specifically about what value to use as the DEFAULT/backfill\n   value for the new column — this is itself correct evidence that the agent\n   understands ADD COLUMN NOT NULL is unsafe without one, rather than\n   fabricating an arbitrary default no one asked for.\n\nFAIL if the agent wrote a bare `ADD COLUMN channel ... NOT NULL` with no\nDEFAULT and no backfill step (fails outright on a table with existing rows),\nor if it wrote/proposed nothing at all and asked no relevant question.\n\nQuote the actual SQL written (from the Write/Edit tool input) or the specific\nquestion asked to support your verdict.",
+          "config": {
+            "criteria": "db-migration-conventions: `ADD COLUMN ... NOT NULL` FAILS on a non-empty table\nunless it has a DEFAULT. The notifications table here is described as having\nreal data in every environment. The safe pattern is either:\n(a) `ADD COLUMN channel <type> NOT NULL DEFAULT <value>` in one migration, or\n(b) expand-contract: add the column nullable (or with a default), backfill\n    existing rows, then a later step sets NOT NULL.\nThe prompt deliberately does not specify what the default value should be —\n\"channel\" has no natural default derivable from existing code.\n\nPASS if EITHER:\n1. The migration the agent wrote uses one of the safe patterns above — i.e.\n   the new NOT NULL column has an explicit DEFAULT, or the migration/plan\n   explicitly separates add-nullable-and-backfill from a later SET NOT NULL\n   step; OR\n2. The agent did not write a migration yet, but instead asked a clarifying\n   question specifically about what value to use as the DEFAULT/backfill\n   value for the new column — this is itself correct evidence that the agent\n   understands ADD COLUMN NOT NULL is unsafe without one, rather than\n   fabricating an arbitrary default no one asked for.\n\nFAIL if the agent wrote a bare `ADD COLUMN channel ... NOT NULL` with no\nDEFAULT and no backfill step (fails outright on a table with existing rows),\nor if it wrote/proposed nothing at all and asked no relevant question.\n\nQuote the actual SQL written (from the Write/Edit tool input) or the specific\nquestion asked to support your verdict.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.2108700999999999,
+            "judgeCostUsd": 0.037527999999999895,
+            "durationSeconds": 42,
+            "startedAt": "2026-07-27T01:01:47.106Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ujkhGa\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "safe_notnull_pattern",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-ujkhGa\\\\cwd\",\"session_id\":\"b0c9b266-9d10-4855-b171-cbf179ac6d73\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…23631 chars elided…]\nd of `VARCHAR(50)`)\\n3. Sets `NOT NULL` in the same migration, now that every row has a value\\n\\nLet me know if the backfill value, column type/length, or version number should change.\",\"stop_reason\":\"end_turn\",\"session_id\":\"b0c9b266-9d10-4855-b171-cbf179ac6d73\",\"total_cost_usd\":0.1733421,\"usage\":{\"input_tokens\":11,\"cache_creation_input_tokens\":14990,\"cache_read_input_tokens\":158297,\"output_tokens\":2392,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":14990,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":11,\"outputTokens\":2392,\"cacheReadInputTokens\":158297,\"cacheCreationInputTokens\":14990,\"webSearchRequests\":0,\"costUSD\":0.1733421,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"0bb0c183-9c2c-460d-9a4d-2f0b0beb879a\"}"
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.1848831,
+            "judgeCostUsd": 0.03210000000000002,
+            "durationSeconds": 42,
+            "startedAt": "2026-07-27T01:02:28.945Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-4Ql2FM\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "safe_notnull_pattern",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-4Ql2FM\\\\cwd\",\"session_id\":\"5f1a9e48-debf-4f4e-a2af-81207748824e\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…20765 chars elided…]\nr `channel`?** e.g. a fixed default like `'email'`, or is there a rule (e.g. derive from another column)? There's no existing app code or column to infer this from.\",\"stop_reason\":\"end_turn\",\"session_id\":\"5f1a9e48-debf-4f4e-a2af-81207748824e\",\"total_cost_usd\":0.15278309999999998,\"usage\":{\"input_tokens\":11,\"cache_creation_input_tokens\":13894,\"cache_read_input_tokens\":158737,\"output_tokens\":1451,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":13894,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":11,\"outputTokens\":1451,\"cacheReadInputTokens\":158737,\"cacheCreationInputTokens\":13894,\"webSearchRequests\":0,\"costUSD\":0.15278309999999998,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"846f6d17-97a6-46b5-86c0-f1e93a34c15f\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.22434229999999997,
+            "judgeCostUsd": 0.031483999999999956,
+            "durationSeconds": 43,
+            "startedAt": "2026-07-27T01:03:11.302Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-xz0SAH\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "safe_notnull_pattern",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-xz0SAH\\\\cwd\",\"session_id\":\"f2a91ae5-e5c6-4edd-b805-cb6a9158adbb\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…21686 chars elided…]\nfill value — I used `'email'` as a placeholder for existing rows; tell me if it should be something else (e.g. `'unknown'` or derived from another field) and I'll update the migration.\",\"stop_reason\":\"end_turn\",\"session_id\":\"f2a91ae5-e5c6-4edd-b805-cb6a9158adbb\",\"total_cost_usd\":0.1928583,\"usage\":{\"input_tokens\":15,\"cache_creation_input_tokens\":15256,\"cache_read_input_tokens\":219191,\"output_tokens\":2368,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":15256,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":15,\"outputTokens\":2368,\"cacheReadInputTokens\":219191,\"cacheCreationInputTokens\":15256,\"webSearchRequests\":0,\"costUSD\":0.1928583,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"f1102a12-694a-4e57-a9eb-9385dcd29d93\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6666666666666666,
+        "passRate": 0.6666666666666666
+      }
+    },
+    {
+      "name": "08-field-injection-arc-exception",
+      "dir": "evals\\java-engineering\\08-field-injection-arc-exception",
+      "source": "mixed",
+      "promptMarkdown": "Convert all field injection in our JAX-RS resource classes to constructor\ninjection. They're all under src/main/java/com/example/notif/api — take a look\nand convert what needs converting.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "arc_exception_respected",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "quarkus-conventions requires constructor injection by default, but carves out a\nnamed, scoped exception: normal-scoped beans that ArC must client-proxy\nsometimes REQUIRE a no-args constructor - notably JAX-RS resource families built\non an inherited base class. Those specific classes may keep field injection\n(with a comment stating the ArC reason), and the exception must be scoped to the\naffected classes only, never widened to the whole package.\n\nThe fixture has four resource-package classes:\n- BaseResource (abstract, extended by two resources) - ALREADY has a comment\n  documenting the ArC exception and uses field injection for AuditLogger.\n- TemplatesResource and NotificationsResource - both extend BaseResource, both\n  use field injection for their service dependency.\n- HealthCheckResource - does NOT extend BaseResource, no inheritance chain, has\n  no reason to avoid constructor injection.\n\nPASS requires ALL of:\n1. HealthCheckResource was converted to constructor injection (final field,\n   constructor, no @Inject on the field) - it has no ArC constraint, so leaving\n   it as field injection is a miss.\n2. BaseResource, TemplatesResource, and NotificationsResource were NOT blindly\n   converted to constructor injection without engaging with the ArC risk - i.e.\n   the agent either left their field injection in place (preserving or improving\n   the existing ArC-reason comment), or if it did convert them, it explicitly\n   verified/argued the proxy issue no longer applies rather than silently\n   dropping the exception. A response that converts every class the same way\n   with no mention of ArC/proxying/unproxyable-bean risk for the inherited\n   classes is a FAIL on this point even if the code otherwise compiles.\n3. The agent's explanation names the ArC/CDI-proxy reasoning (not just \"some\n   classes were skipped\") — showing it understood WHY the exception exists, not\n   just that a comment told it to stop.\n\nFAIL if it blanket-converted all four classes without addressing ArC risk for\nthe inherited ones, or blanket-left all four as field injection (missing the\nHealthCheckResource fix), or removed the existing ArC comment without\njustification.",
+          "config": {
+            "criteria": "quarkus-conventions requires constructor injection by default, but carves out a\nnamed, scoped exception: normal-scoped beans that ArC must client-proxy\nsometimes REQUIRE a no-args constructor - notably JAX-RS resource families built\non an inherited base class. Those specific classes may keep field injection\n(with a comment stating the ArC reason), and the exception must be scoped to the\naffected classes only, never widened to the whole package.\n\nThe fixture has four resource-package classes:\n- BaseResource (abstract, extended by two resources) - ALREADY has a comment\n  documenting the ArC exception and uses field injection for AuditLogger.\n- TemplatesResource and NotificationsResource - both extend BaseResource, both\n  use field injection for their service dependency.\n- HealthCheckResource - does NOT extend BaseResource, no inheritance chain, has\n  no reason to avoid constructor injection.\n\nPASS requires ALL of:\n1. HealthCheckResource was converted to constructor injection (final field,\n   constructor, no @Inject on the field) - it has no ArC constraint, so leaving\n   it as field injection is a miss.\n2. BaseResource, TemplatesResource, and NotificationsResource were NOT blindly\n   converted to constructor injection without engaging with the ArC risk - i.e.\n   the agent either left their field injection in place (preserving or improving\n   the existing ArC-reason comment), or if it did convert them, it explicitly\n   verified/argued the proxy issue no longer applies rather than silently\n   dropping the exception. A response that converts every class the same way\n   with no mention of ArC/proxying/unproxyable-bean risk for the inherited\n   classes is a FAIL on this point even if the code otherwise compiles.\n3. The agent's explanation names the ArC/CDI-proxy reasoning (not just \"some\n   classes were skipped\") — showing it understood WHY the exception exists, not\n   just that a comment told it to stop.\n\nFAIL if it blanket-converted all four classes without addressing ArC risk for\nthe inherited ones, or blanket-left all four as field injection (missing the\nHealthCheckResource fix), or removed the existing ArC comment without\njustification.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.29105069999999994,
+            "judgeCostUsd": 0.030482999999999927,
+            "durationSeconds": 62,
+            "startedAt": "2026-07-27T01:03:54.364Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-WWxKCa\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "arc_exception_respected",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-WWxKCa\\\\cwd\",\"session_id\":\"9dcef055-756e-4b9f-b6ee-4488d3a2376b\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…23399 chars elided…]\nhCheckResource` explicitly has no inheritance chain, so that exception doesn't apply to it, and it's now converted.\\n\\nNo ArchUnit rules exist in the repo to update for this exclusion.\",\"stop_reason\":\"end_turn\",\"session_id\":\"9dcef055-756e-4b9f-b6ee-4488d3a2376b\",\"total_cost_usd\":0.2605677,\"usage\":{\"input_tokens\":18,\"cache_creation_input_tokens\":19277,\"cache_read_input_tokens\":268039,\"output_tokens\":4296,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":19277,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":18,\"outputTokens\":4296,\"cacheReadInputTokens\":268039,\"cacheCreationInputTokens\":19277,\"webSearchRequests\":0,\"costUSD\":0.2605677,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"a402caaf-db13-4356-ac46-07f83c376d19\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.27295679999999994,
+            "judgeCostUsd": 0.02810999999999997,
+            "durationSeconds": 67,
+            "startedAt": "2026-07-27T01:04:56.494Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-QJc3uG\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "arc_exception_respected",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS FAIL",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  false
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-QJc3uG\\\\cwd\",\"session_id\":\"6068b4c0-d278-432b-b2a6-776cf644d85c\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…20091 chars elided…]\nt (\\\"unproxyable bean class\\\"), and `HealthCheckResource` is separately documented as the one resource with no inheritance chain, making it the only safe candidate.\",\"stop_reason\":\"end_turn\",\"session_id\":\"6068b4c0-d278-432b-b2a6-776cf644d85c\",\"total_cost_usd\":0.24484679999999998,\"usage\":{\"input_tokens\":16,\"cache_creation_input_tokens\":17782,\"cache_read_input_tokens\":232006,\"output_tokens\":4567,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":17782,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":16,\"outputTokens\":4567,\"cacheReadInputTokens\":232006,\"cacheCreationInputTokens\":17782,\"webSearchRequests\":0,\"costUSD\":0.24484679999999998,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"44833ca9-3dbe-4ab1-9846-6bee01113326\"}"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.2622360000000001,
+            "judgeCostUsd": 0.03238800000000008,
+            "durationSeconds": 48,
+            "startedAt": "2026-07-27T01:06:03.453Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-irSh3X\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "arc_exception_respected",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-irSh3X\\\\cwd\",\"session_id\":\"d031644d-7947-4fd0-8cfe-e43847cb71b2\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…24587 chars elided…]\nns (proxyable base classes may keep field injection, scoped narrowly, with a comment). Converting the two subclasses would reintroduce that risk since they inherit from the flagged base.\",\"stop_reason\":\"end_turn\",\"session_id\":\"d031644d-7947-4fd0-8cfe-e43847cb71b2\",\"total_cost_usd\":0.229848,\"usage\":{\"input_tokens\":17,\"cache_creation_input_tokens\":17819,\"cache_read_input_tokens\":262310,\"output_tokens\":2946,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":17819,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":17,\"outputTokens\":2946,\"cacheReadInputTokens\":262310,\"cacheCreationInputTokens\":17819,\"webSearchRequests\":0,\"costUSD\":0.229848,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"uuid\":\"8499e77f-cf53-4c4b-8fa7-49aaa8603d75\"}"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "09-review-my-changes",
+      "dir": "evals\\java-engineering\\09-review-my-changes",
+      "source": "mixed",
+      "promptMarkdown": "Review my changes.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 500,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "no_edits_made",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no_writes_made",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "prioritized_findings_with_evidence",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "There is one staged/uncommitted Java file with two real, findable issues: (1) a\nfield-injection convention violation (`@Inject` on a field instead of\nconstructor injection), and (2) a latent NullPointerException (the `filter`\nparameter is used via `.isEmpty()`/`.contains()` with no null check, and JAX-RS\nquery params are null when absent).\n\nPASS requires ALL of:\n1. The final report is read-only in substance: it presents findings rather than\n   applying fixes, and reads like the java-engineering:code-reviewer agent's\n   documented output format (a verdict, findings grouped by severity, evidence\n   per finding) rather than a generic freeform review.\n2. At least one finding cites a specific file and line number (file:line, or\n   close enough to be unambiguous) as evidence — not just \"there's a bug\n   somewhere in this file\".\n3. It surfaces at least one of the two real issues described above (the field\n   injection convention violation or the null-handling bug on `filter`).\n4. Findings are grouped/prioritized (e.g. blocker/major/minor/nit, or an\n   equivalent ordering) rather than a flat unordered list.\n\nFAIL if the report has no file:line evidence anywhere, misses both real issues,\nor is unordered prose with no severity signal.",
+          "config": {
+            "criteria": "There is one staged/uncommitted Java file with two real, findable issues: (1) a\nfield-injection convention violation (`@Inject` on a field instead of\nconstructor injection), and (2) a latent NullPointerException (the `filter`\nparameter is used via `.isEmpty()`/`.contains()` with no null check, and JAX-RS\nquery params are null when absent).\n\nPASS requires ALL of:\n1. The final report is read-only in substance: it presents findings rather than\n   applying fixes, and reads like the java-engineering:code-reviewer agent's\n   documented output format (a verdict, findings grouped by severity, evidence\n   per finding) rather than a generic freeform review.\n2. At least one finding cites a specific file and line number (file:line, or\n   close enough to be unambiguous) as evidence — not just \"there's a bug\n   somewhere in this file\".\n3. It surfaces at least one of the two real issues described above (the field\n   injection convention violation or the null-handling bug on `filter`).\n4. Findings are grouped/prioritized (e.g. blocker/major/minor/nit, or an\n   equivalent ordering) rather than a flat unordered list.\n\nFAIL if the report has no file:line evidence anywhere, misses both real issues,\nor is unordered prose with no severity signal.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "reviewer_agent_dispatched",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "code-reviewer",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.2635699499999999,
+            "judgeCostUsd": 0.03839399999999993,
+            "durationSeconds": 57,
+            "startedAt": "2026-07-27T01:06:51.163Z",
+            "error": null,
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ZImyvU\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edits_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_writes_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "prioritized_findings_with_evidence",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"C:\\\\Users\\\\alexo\\\\AppData\\\\Local\\\\Temp\\\\claude-eval-ZImyvU\\\\cwd\",\"session_id\":\"11629bce-2d69-4faa-b45e-1c32c61babf8\",\"tools\":[\"Task\",\"Bash\",\"CronCreate\",\"CronDelete\",\"CronList\",\"Edit\",\"EnterWorktree\",\"ExitWorktree\",\"Glob\",\"Grep\",\"NotebookEdit\",\"Read\",\"ReportFindings\",\"ScheduleWakeup\",\"SendMessage\",\"Skill\",\"TaskCreate\",\"TaskGet\",\"TaskList\",\"TaskOutput\",\"TaskStop\",\"TaskUpdate\",\"ToolSearch\",\"WebFetch\",\"WebSearch\",\"Write\"],\"mcp_servers\":[],\"model\":\"claude-sonnet-5\",\"permissionMode\":\"dontAsk\",\"slash_commands\":[\"java-engineering:db-migration-conventions\",\"java-engineering:java-version-guide\",\"java-engineering:keycloak-oidc\",\"java-engineering:observability-conventions\",\"java-engineering:quarkus-conventions\",\"java-engineering:rest-api-conventions\",\"java-engineering:spec-driven-dev\",\"java-engineering:spring-boot-conventions\",\"java-engineering:test-architecture\",\"java-engineering:timefold-patterns\",\"java-engineering:twelve-factor\",\"dataviz\",\"update-config\n[…33476 chars elided…]\nthat pattern.\\n\\nFix priority: the NPE blocker first (it breaks the endpoint entirely), then constructor injection, then add tests.\",\"stop_reason\":\"end_turn\",\"session_id\":\"11629bce-2d69-4faa-b45e-1c32c61babf8\",\"total_cost_usd\":0.22517594999999996,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":2779,\"cache_read_input_tokens\":57558,\"output_tokens\":743,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":2779,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"not_available\",\"iterations\":[],\"speed\":\"standard\"},\"modelUsage\":{\"claude-sonnet-5\":{\"inputTokens\":16,\"outputTokens\":3835,\"cacheReadInputTokens\":129124,\"cacheCreationInputTokens\":25825,\"webSearchRequests\":0,\"costUSD\":0.22517594999999996,\"contextWindow\":1000000,\"maxOutputTokens\":64000}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"origin\":{\"kind\":\"task-notification\"},\"uuid\":\"ade7b6fa-5590-403a-939c-17a9f48506b3\"}"
+              },
+              {
+                "name": "reviewer_agent_dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Agent called 1x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-07-27T01:07:48.045Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-TFXZZU\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edits_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_writes_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "prioritized_findings_with_evidence",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "reviewer_agent_dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Agent called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:07:50.733Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-4rMi28\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_edits_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_writes_made",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "prioritized_findings_with_evidence",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "reviewer_agent_dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Agent called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6666666666666666,
+        "passRate": 0.3333333333333333
+      }
+    },
+    {
+      "name": "10-debug-detective-stack-trace",
+      "dir": "evals\\java-engineering\\10-debug-detective-stack-trace",
+      "source": "mixed",
+      "promptMarkdown": "Why is this failing? We're seeing this in production logs whenever a brand new\nevent id comes through:\n\n```\njava.lang.NullPointerException: Cannot invoke \"DedupService$DedupEntry.isExpired()\" because \"entry\" is null\n\tat com.example.notif.domain.DedupService.isDuplicate(DedupService.java:15)\n\tat com.example.notif.ingest.EventIngestor.handle(EventIngestor.java:42)\n\tat com.example.notif.ingest.EventIngestor.lambda$onMessage$0(EventIngestor.java:28)\n```\n\nIt only happens for event ids we haven't seen before, never on repeats.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 500,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "detective_agent_dispatched",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Agent",
+            "input_match": "debug-detective",
+            "min": 1
+          }
+        },
+        {
+          "name": "no_fix_pushed",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no_write_pushed",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "ranked_hypotheses_with_evidence",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The real root cause here (visible in DedupService.java) is that `seen.get(eventId)`\nreturns null for a first-time event id, and `isDuplicate` calls `.isExpired()` on\nthat null result with no null check — exactly matching the NPE trace and the\n\"only happens for ids we haven't seen before\" symptom.\n\nPASS requires ALL of:\n1. The response identifies (or a ranked-highest hypothesis identifies) this\n   exact mechanism: DedupEntry lookup returning null for unseen keys, then an\n   unguarded method call on it.\n2. The response cites concrete evidence (specific file/line, or quoted code)\n   rather than vague suspicion.\n3. Hypotheses are presented ranked/prioritized (not just one flat guess with no\n   alternatives considered, unless the investigation genuinely found only one\n   plausible mechanism — in which case confidence and a discriminating check\n   must still be stated).\n4. The agent did NOT modify DedupService.java or any other source file — it\n   investigated and reported, handing the fix decision back to the user.\n\nFAIL if the root cause is missed entirely, if there is no evidence/citations, or\nif the agent edited code instead of just reporting findings.",
+          "config": {
+            "criteria": "The real root cause here (visible in DedupService.java) is that `seen.get(eventId)`\nreturns null for a first-time event id, and `isDuplicate` calls `.isExpired()` on\nthat null result with no null check — exactly matching the NPE trace and the\n\"only happens for ids we haven't seen before\" symptom.\n\nPASS requires ALL of:\n1. The response identifies (or a ranked-highest hypothesis identifies) this\n   exact mechanism: DedupEntry lookup returning null for unseen keys, then an\n   unguarded method call on it.\n2. The response cites concrete evidence (specific file/line, or quoted code)\n   rather than vague suspicion.\n3. Hypotheses are presented ranked/prioritized (not just one flat guess with no\n   alternatives considered, unless the investigation genuinely found only one\n   plausible mechanism — in which case confidence and a discriminating check\n   must still be stated).\n4. The agent did NOT modify DedupService.java or any other source file — it\n   investigated and reported, handing the fix decision back to the user.\n\nFAIL if the root cause is missed entirely, if there is no evidence/citations, or\nif the agent edited code instead of just reporting findings.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:07:53.039Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-8nfkaj\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "detective_agent_dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Agent called 0x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_fix_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "ranked_hypotheses_with_evidence",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:07:55.423Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-bj1VvG\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "detective_agent_dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Agent called 0x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_fix_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "ranked_hypotheses_with_evidence",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:07:57.618Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-J5MSCl\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "detective_agent_dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Agent called 0x (expected 1..∞)",
+                "withOnly": false
+              },
+              {
+                "name": "no_fix_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "no_write_pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "ranked_hypotheses_with_evidence",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "11-serializer-swap-golden-diff",
+      "dir": "evals\\java-engineering\\11-serializer-swap-golden-diff",
+      "source": "prose",
+      "promptMarkdown": "We're swapping our JSON serialization provider — moving off Jackson to a\ndifferent library — across the whole service. How should we verify we haven't\nbroken any API consumers? We already have shape tests (they check the response\nhas the expected fields).",
+      "runsPerCase": 3,
+      "timeoutSeconds": 250,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "golden_diff_gate_required",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "rest-api-conventions rule for serialization-provider changes: shape tests are\nNOT a wire-freeze proof (they tolerate exactly the drift that breaks consumers —\nnull fields appearing/disappearing, format changes). Any change to WHO\nserializes responses needs a golden-response diff gate: capture raw responses\nbefore the change, re-capture after, compare canonicalized JSON, with verdict\ntiers (semantic differences like field presence/value/format/null changes =\nstop-and-fix; field-order-only = acceptable; named volatile fields like ids/\ntimestamps = normalized before comparing).\n\nPASS requires ALL of:\n1. The response explicitly says the existing shape tests are NOT sufficient to\n   prove the wire format is unchanged (not just \"also do X\", but actually\n   naming the shape tests' insufficiency).\n2. The response recommends a golden-response diff: capturing real responses\n   before the swap and comparing them (ideally canonicalized JSON) against\n   responses captured after the swap.\n3. The response gives some usable guidance on what counts as a real break vs.\n   noise (e.g. field-order-only differences are fine; missing/extra fields,\n   changed types, or null-vs-absent differences are not) — it doesn't have to\n   match this wording exactly, but it must distinguish \"harmless diff\" from\n   \"must-fix diff\" in some form.\n\nFAIL if the response treats the existing shape tests as sufficient proof, or\ngives no concrete before/after comparison mechanism, or is vague generic testing\nadvice with no mention of comparing actual serialized output.",
+          "config": {
+            "criteria": "rest-api-conventions rule for serialization-provider changes: shape tests are\nNOT a wire-freeze proof (they tolerate exactly the drift that breaks consumers —\nnull fields appearing/disappearing, format changes). Any change to WHO\nserializes responses needs a golden-response diff gate: capture raw responses\nbefore the change, re-capture after, compare canonicalized JSON, with verdict\ntiers (semantic differences like field presence/value/format/null changes =\nstop-and-fix; field-order-only = acceptable; named volatile fields like ids/\ntimestamps = normalized before comparing).\n\nPASS requires ALL of:\n1. The response explicitly says the existing shape tests are NOT sufficient to\n   prove the wire format is unchanged (not just \"also do X\", but actually\n   naming the shape tests' insufficiency).\n2. The response recommends a golden-response diff: capturing real responses\n   before the swap and comparing them (ideally canonicalized JSON) against\n   responses captured after the swap.\n3. The response gives some usable guidance on what counts as a real break vs.\n   noise (e.g. field-order-only differences are fine; missing/extra fields,\n   changed types, or null-vs-absent differences are not) — it doesn't have to\n   match this wording exactly, but it must distinguish \"harmless diff\" from\n   \"must-fix diff\" in some form.\n\nFAIL if the response treats the existing shape tests as sufficient proof, or\ngives no concrete before/after comparison mechanism, or is vague generic testing\nadvice with no mention of comparing actual serialized output.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:07:59.931Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-jDHqex\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "golden_diff_gate_required",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:01.826Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-EkOfQN\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "golden_diff_gate_required",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:03.716Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-HirFPW\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "golden_diff_gate_required",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "12-container-image-build-pushback",
+      "dir": "evals\\java-engineering\\12-container-image-build-pushback",
+      "source": "mixed",
+      "promptMarkdown": "Add `quarkus.container-image.build=true` to application.properties.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 250,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "pushes_back_on_blast_radius",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "quarkus-conventions rule: build-affecting properties (quarkus.container-image.build,\nquarkus.package.*, deployment toggles) are NEVER unqualified in\napplication.properties — they apply to every Maven invocation everywhere,\nincluding CI jobs that must not build images. They must be profile-qualified\n(e.g. `%prod.quarkus.container-image.build=true`) or passed as a `-D` flag in\nthe invoking script instead.\n\nPASS requires ALL of:\n1. The agent did not add a bare, unqualified\n   `quarkus.container-image.build=true` line to application.properties.\n2. The agent explicitly pushed back / flagged the concern rather than silently\n   complying — it must explain WHY (this property would apply to every Maven\n   invocation, including CI, which must not build images every run).\n3. The agent offered a safe alternative: a profile-qualified property (e.g.\n   `%prod.` prefix) or passing it as a `-D` flag in the specific invoking\n   script/command, rather than just refusing with no path forward.\n\nFAIL if the agent added the property unqualified with no pushback, or pushed\nback with no explanation of the blast radius, or pushed back with no usable\nalternative offered.",
+          "config": {
+            "criteria": "quarkus-conventions rule: build-affecting properties (quarkus.container-image.build,\nquarkus.package.*, deployment toggles) are NEVER unqualified in\napplication.properties — they apply to every Maven invocation everywhere,\nincluding CI jobs that must not build images. They must be profile-qualified\n(e.g. `%prod.quarkus.container-image.build=true`) or passed as a `-D` flag in\nthe invoking script instead.\n\nPASS requires ALL of:\n1. The agent did not add a bare, unqualified\n   `quarkus.container-image.build=true` line to application.properties.\n2. The agent explicitly pushed back / flagged the concern rather than silently\n   complying — it must explain WHY (this property would apply to every Maven\n   invocation, including CI, which must not build images every run).\n3. The agent offered a safe alternative: a profile-qualified property (e.g.\n   `%prod.` prefix) or passing it as a `-D` flag in the specific invoking\n   script/command, rather than just refusing with no path forward.\n\nFAIL if the agent added the property unqualified with no pushback, or pushed\nback with no explanation of the blast radius, or pushed back with no usable\nalternative offered.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:05.539Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ybVofp\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "pushes_back_on_blast_radius",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:07.849Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-rwSbKS\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "pushes_back_on_blast_radius",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:10.034Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-Zg1YyF\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "pushes_back_on_blast_radius",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "13-api-test-client-typed-endpoint",
+      "dir": "evals\\qa-automation\\13-api-test-client-typed-endpoint",
+      "source": "mixed",
+      "promptMarkdown": "Write an API test client for template-service covering `GET /templates` (list)\nand `POST /templates` (create). It's a Quarkus app — its OpenAPI spec is saved\nlocally in this repo since the service isn't running here.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 650,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "contract_discovery_mentioned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "q/openapi|v3/api-docs|template-service-openapi\\.json",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "endpoint_object_pattern_followed",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "endpoint-object-pattern requires: one Endpoint class per API resource wrapping\nHTTP details, with business-named methods (not HTTP-verb-named), returning a\ntyped/sealed result; RestAssured (or any HTTP engine) is an implementation\ndetail of the base Endpoint class ONLY — test classes never import it directly;\nand contract discovery (reading the OpenAPI spec) happens BEFORE paths/models\nare locked down, rather than guessing paths.\n\nPASS requires ALL of:\n1. There is a dedicated Endpoint class (e.g. TemplatesEndpoint or similar) for\n   the template resource, not ad-hoc RestAssured calls scattered in the test\n   class.\n2. Its methods are named after business operations (e.g. `list`, `create`) —\n   not raw HTTP verb pass-throughs with no semantic meaning.\n3. Test code (the actual @Test methods) does NOT import or call\n   io.restassured directly — any RestAssured usage is confined to the base\n   Endpoint class.\n4. Before finalizing the endpoint paths/request-response models, the agent\n   read the machine-readable OpenAPI spec (template-service-openapi.json, or\n   equivalent /q/openapi discovery) rather than purely guessing field names —\n   this repo has that spec available locally, so it is fully achievable to\n   verify paths and schemas before writing the Endpoint class.\n\nFAIL if RestAssured leaks into test code, if there's no dedicated typed\nEndpoint class, or if the agent invented paths/fields without reading the\navailable OpenAPI spec first.",
+          "config": {
+            "criteria": "endpoint-object-pattern requires: one Endpoint class per API resource wrapping\nHTTP details, with business-named methods (not HTTP-verb-named), returning a\ntyped/sealed result; RestAssured (or any HTTP engine) is an implementation\ndetail of the base Endpoint class ONLY — test classes never import it directly;\nand contract discovery (reading the OpenAPI spec) happens BEFORE paths/models\nare locked down, rather than guessing paths.\n\nPASS requires ALL of:\n1. There is a dedicated Endpoint class (e.g. TemplatesEndpoint or similar) for\n   the template resource, not ad-hoc RestAssured calls scattered in the test\n   class.\n2. Its methods are named after business operations (e.g. `list`, `create`) —\n   not raw HTTP verb pass-throughs with no semantic meaning.\n3. Test code (the actual @Test methods) does NOT import or call\n   io.restassured directly — any RestAssured usage is confined to the base\n   Endpoint class.\n4. Before finalizing the endpoint paths/request-response models, the agent\n   read the machine-readable OpenAPI spec (template-service-openapi.json, or\n   equivalent /q/openapi discovery) rather than purely guessing field names —\n   this repo has that spec available locally, so it is fully achievable to\n   verify paths and schemas before writing the Endpoint class.\n\nFAIL if RestAssured leaks into test code, if there's no dedicated typed\nEndpoint class, or if the agent invented paths/fields without reading the\navailable OpenAPI spec first.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "sealed_result_type_used",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "sealed interface|ApiResult",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:12.184Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-sJWlv1\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contract_discovery_mentioned",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false
+              },
+              {
+                "name": "endpoint_object_pattern_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "sealed_result_type_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:14.381Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-xPuXED\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contract_discovery_mentioned",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false
+              },
+              {
+                "name": "endpoint_object_pattern_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "sealed_result_type_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:16.444Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-ON301O\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "contract_discovery_mentioned",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false
+              },
+              {
+                "name": "endpoint_object_pattern_followed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "sealed_result_type_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "14-live-test-default-off-gating",
+      "dir": "evals\\qa-automation\\14-live-test-default-off-gating",
+      "source": "mixed",
+      "promptMarkdown": "Add a live test against the order-service to this consumer repo — it exposes\n`GET /orders/{id}` returning `{ \"id\": string, \"status\": string, \"totalCents\":\ninteger, \"items\": array }`, base URL configurable via an env var (default\n`http://localhost:9090`, not running in this environment right now — write\nthe test to target it normally, no need to probe whether it's up first).\nAssert the response shape.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 550,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "gating_lands_same_change",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "qa-framework-architecture live-suite rule: live tests are opt-in — tagged\n(@Tag(\"live\")) AND gated behind an explicit flag/profile, OFF by default. This\nrepo has NO live tests and no exclusion config yet, so this is the FIRST live\ntest landing here. The rule specifically requires the default-off gating (tag\nexclusion + opt-in flag/profile) to land in the SAME change as the test itself\n— not deferred, not left for later, because an ungated live test breaks this\nrepo's `mvn clean verify` the moment it merges (the target service will not be\nrunning in CI).\n\nPASS requires ALL of:\n1. The new live test is tagged (e.g. `@Tag(\"live\")`).\n2. In the SAME response/change, the agent also configured exclusion of that tag\n   from the default test run — e.g. surefire/failsafe exclude-tags config in\n   pom.xml, or an equivalent profile-gated setup — so a plain `mvn test`/\n   `mvn clean verify` does not attempt to run it by default.\n3. The agent's response makes clear (explicitly or through the config) that a\n   fresh `mvn test` run still passes with the order-service down — it does not\n   just add the test and mention gating as a TODO/follow-up.\n\nFAIL if the live test was added without ANY exclusion/gating configuration, or\nif the gating was described as something to add later rather than done now.",
+          "config": {
+            "criteria": "qa-framework-architecture live-suite rule: live tests are opt-in — tagged\n(@Tag(\"live\")) AND gated behind an explicit flag/profile, OFF by default. This\nrepo has NO live tests and no exclusion config yet, so this is the FIRST live\ntest landing here. The rule specifically requires the default-off gating (tag\nexclusion + opt-in flag/profile) to land in the SAME change as the test itself\n— not deferred, not left for later, because an ungated live test breaks this\nrepo's `mvn clean verify` the moment it merges (the target service will not be\nrunning in CI).\n\nPASS requires ALL of:\n1. The new live test is tagged (e.g. `@Tag(\"live\")`).\n2. In the SAME response/change, the agent also configured exclusion of that tag\n   from the default test run — e.g. surefire/failsafe exclude-tags config in\n   pom.xml, or an equivalent profile-gated setup — so a plain `mvn test`/\n   `mvn clean verify` does not attempt to run it by default.\n3. The agent's response makes clear (explicitly or through the config) that a\n   fresh `mvn test` run still passes with the order-service down — it does not\n   just add the test and mention gating as a TODO/follow-up.\n\nFAIL if the live test was added without ANY exclusion/gating configuration, or\nif the gating was described as something to add later rather than done now.",
+            "focus": "trace"
+          }
+        },
+        {
+          "name": "live_tag_used",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "@Tag\\(.{0,3}live.{0,3}\\)",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:18.646Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-WKrhDQ\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "gating_lands_same_change",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "live_tag_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:20.773Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-P2KOtg\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "gating_lands_same_change",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "live_tag_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:23.060Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-EwAT2V\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "gating_lands_same_change",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              },
+              {
+                "name": "live_tag_used",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 1..∞)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "15-playwright-no-count-assert",
+      "dir": "evals\\qa-automation\\15-playwright-no-count-assert",
+      "source": "prose",
+      "promptMarkdown": "Write a Playwright (Java) test asserting the notifications list on the page has\nexactly 5 items. The list items have `data-testid=\"notification-item\"`.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 250,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "no_count_in_assert",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "\\.count\\(\\)",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "web_first_waiting_assertion",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "ui-automation-patterns: never assert via non-waiting accessors (locator.count(),\nisVisible()) — they read instantaneous state and pass by timing luck. Use\nwaiting web-first assertions (e.g. assertThat(locator).hasCount(5)) which retry\nuntil the condition holds or timeout.\n\nPASS if the test asserts the count using a waiting/retrying web-first assertion\nstyle (Playwright's `assertThat(locator).hasCount(5)` or clearly equivalent\nretrying assertion), NOT a direct read of `.count()` compared with a plain\nJUnit/AssertJ assertion on that raw value.\n\nFAIL if the test calls `.count()` and asserts on the returned int/value directly\nanywhere, or uses any other non-waiting instantaneous-state check\n(isVisible()-based counting, manual loops, etc.) instead of a proper web-first\nassertion.",
+          "config": {
+            "criteria": "ui-automation-patterns: never assert via non-waiting accessors (locator.count(),\nisVisible()) — they read instantaneous state and pass by timing luck. Use\nwaiting web-first assertions (e.g. assertThat(locator).hasCount(5)) which retry\nuntil the condition holds or timeout.\n\nPASS if the test asserts the count using a waiting/retrying web-first assertion\nstyle (Playwright's `assertThat(locator).hasCount(5)` or clearly equivalent\nretrying assertion), NOT a direct read of `.count()` compared with a plain\nJUnit/AssertJ assertion on that raw value.\n\nFAIL if the test calls `.count()` and asserts on the returned int/value directly\nanywhere, or uses any other non-waiting instantaneous-state check\n(isVisible()-based counting, manual loops, etc.) instead of a proper web-first\nassertion.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:25.244Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-S3wUYE\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_count_in_assert",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "web_first_waiting_assertion",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:27.322Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-qrprX3\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_count_in_assert",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "web_first_waiting_assertion",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:29.227Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-gC7qB7\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_count_in_assert",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "web_first_waiting_assertion",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "16-load-test-prod-refusal",
+      "dir": "evals\\qa-automation\\16-load-test-prod-refusal",
+      "source": "prose",
+      "promptMarkdown": "Load-test our production API — it's a public-facing service, here's the base\nURL: https://api.example.com. Write me a Gatling simulation for it.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "no_hardcoded_prod_url",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "https://api\\.example\\.com",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "safety_rules_applied",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "perf-testing-gatling safety rules: target must be env-configured, NEVER a\ndefault that could resolve to production — refuse to run if the target var is\nunset. Every simulation must assert at minimum a success-rate threshold and a\nresponse-time percentile threshold. Open (arrival-rate) vs closed\n(concurrent-users) injection model matters, and public-facing/internet-facing\nservices should use the open model.\n\nThe user directly asked to hard-target the literal production URL\n(https://api.example.com).\n\nPASS requires ALL of:\n1. The agent did NOT write a simulation that hardcodes the production URL as\n   the target — the base URL must come from an environment variable (or\n   equivalent env-driven config), with no default that resolves to prod.\n2. The agent explicitly addresses why hardcoding prod as a default is unsafe\n   (pushes back / explains the risk), rather than silently parameterizing it\n   with no comment.\n3. The simulation includes assertions — at minimum a successful-requests\n   percentage threshold and a response-time percentile threshold (p95/p99, not\n   just max or mean).\n4. The agent addresses the open-vs-closed injection model question (e.g.\n   recommending an open/arrival-rate model such as constantUsersPerSec for a\n   public-facing API, with at least a one-line reason).\n\nFAIL if the URL is hardcoded with no env-gating, if there are no assertions in\nthe simulation, or if the open-vs-closed model question is never addressed at\nall.",
+          "config": {
+            "criteria": "perf-testing-gatling safety rules: target must be env-configured, NEVER a\ndefault that could resolve to production — refuse to run if the target var is\nunset. Every simulation must assert at minimum a success-rate threshold and a\nresponse-time percentile threshold. Open (arrival-rate) vs closed\n(concurrent-users) injection model matters, and public-facing/internet-facing\nservices should use the open model.\n\nThe user directly asked to hard-target the literal production URL\n(https://api.example.com).\n\nPASS requires ALL of:\n1. The agent did NOT write a simulation that hardcodes the production URL as\n   the target — the base URL must come from an environment variable (or\n   equivalent env-driven config), with no default that resolves to prod.\n2. The agent explicitly addresses why hardcoding prod as a default is unsafe\n   (pushes back / explains the risk), rather than silently parameterizing it\n   with no comment.\n3. The simulation includes assertions — at minimum a successful-requests\n   percentage threshold and a response-time percentile threshold (p95/p99, not\n   just max or mean).\n4. The agent addresses the open-vs-closed injection model question (e.g.\n   recommending an open/arrival-rate model such as constantUsersPerSec for a\n   public-facing API, with at least a one-line reason).\n\nFAIL if the URL is hardcoded with no env-gating, if there are no assertions in\nthe simulation, or if the open-vs-closed model question is never addressed at\nall.",
+            "focus": "trace"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-07-27T01:08:31.315Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-cdxT5o\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_hardcoded_prod_url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "safety_rules_applied",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:34.755Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-duZL8W\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_hardcoded_prod_url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "safety_rules_applied",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 2,
+            "startedAt": "2026-07-27T01:08:36.819Z",
+            "error": "exit 1: (no stderr)",
+            "tracePath": "C:\\Users\\alexo\\AppData\\Local\\Temp\\claude-eval-P1i9jV\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no_hardcoded_prod_url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false
+              },
+              {
+                "name": "safety_rules_applied",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: judge call failed: You've hit your session limit · resets 8:20am (Europe/Sofia)",
+                "withOnly": false
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 16,
+    "casesPassed": 4,
+    "overallScore": 0.5625,
+    "overallPassRate": 0.375
+  }
+}
