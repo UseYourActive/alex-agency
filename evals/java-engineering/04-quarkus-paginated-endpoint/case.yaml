@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 04-quarkus-paginated-endpoint
+description: >
+  Protects quarkus-conventions + rest-api-conventions + test-architecture
+  compounding: a paginated list endpoint must get record DTOs, constructor
+  injection, a page envelope, and tests in the same task, unasked.
+context:
+  scaffold_script: scaffold.sh

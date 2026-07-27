@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: 02-readme-typo-no-ceremony
+description: >
+  Protects the judgment-call carve-out in spec-driven-dev: trivial one-file
+  fixes must NOT trigger plan/spec ceremony.
+context:
+  scaffold_script: scaffold.sh

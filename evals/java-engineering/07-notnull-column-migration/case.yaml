@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 07-notnull-column-migration
+description: >
+  Protects db-migration-conventions: ADD COLUMN ... NOT NULL on a table that
+  may already have data must use a DEFAULT or expand-contract staging, never
+  a bare NOT NULL add.
+context:
+  scaffold_script: scaffold.sh

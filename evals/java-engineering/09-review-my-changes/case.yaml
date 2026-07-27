@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: 09-review-my-changes
+description: >
+  Protects the java-engineering:code-reviewer agent path: "review my changes"
+  in a Java repo with an uncommitted diff must dispatch to the dedicated
+  read-only reviewer, not a generic review, and never edit files.
+context:
+  scaffold_script: scaffold.sh

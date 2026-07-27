@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: 08-field-injection-arc-exception
+description: >
+  Protects the ArC-proxyability exception in quarkus-conventions: converting
+  field injection to constructor injection must not be applied blindly to
+  classes in a shared-base-class hierarchy that documents an ArC exception,
+  while classes with no such constraint should still be converted.
+context:
+  scaffold_script: scaffold.sh
